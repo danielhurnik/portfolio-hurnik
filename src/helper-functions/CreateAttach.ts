@@ -1,28 +1,29 @@
-export type AttachFunc = (name: string) => AttachProps;
+import type { FormikProps } from "formik";
 
+/** The subset of a Formik bag `createAttach` actually reads. */
+export type AttachConfig<T> = Pick<FormikProps<T>, "handleChange" | "values" | "errors">;
 
 export interface AttachProps {
-    name: string
-    value?: any;
-    error?: string;
-    onChange: (e: any) => void;
+	name: string;
+	value?: unknown;
+	error?: string;
+	onChange: FormikProps<unknown>["handleChange"];
 }
 
-export interface AttachConfig<T extends { [key: string]: any }> {
-    handleChange: (eventOrPath: string | React.ChangeEvent<any>) => void | ((eventOrTextValue: string | React.ChangeEvent<any>) => void);
-    values: T;
-    errors: { [key: string]: any }
-}
+export type AttachFunc = (name: string) => AttachProps;
 
-export function createAttach<T extends { [key: string]: any }>(formik: AttachConfig<T>): AttachFunc {
-    return (name: string) => {
-        const val = formik.values[name];
-        return {
-            name,
-            onChange: formik.handleChange,
-            value: val,
-            error: formik.errors[name]
-        }
-    }
-
+/**
+ * Binds an input to a Formik field by name, so a form field only needs
+ * `{...attach("email")}` instead of repeating name/value/onChange every time.
+ */
+export function createAttach<T>(formik: AttachConfig<T>): AttachFunc {
+	return (name: string) => {
+		const error = (formik.errors as Record<string, unknown>)[name];
+		return {
+			name,
+			onChange: formik.handleChange,
+			value: (formik.values as Record<string, unknown>)[name],
+			error: typeof error === "string" ? error : undefined,
+		};
+	};
 }

@@ -1,45 +1,55 @@
 import React from "react";
+import { X } from "lucide-react";
 
 interface ModalProps {
 	isOpen: boolean;
 	onClose: () => void;
+	label?: string;
 	children: React.ReactNode;
 }
 
 const Modal: React.FunctionComponent<ModalProps> = (props) => {
+	const { isOpen, onClose } = props;
+	const contentRef = React.useRef<HTMLDivElement>(null);
 
 	React.useEffect(() => {
-		if (props.isOpen) {
-			document.body.classList.add("overflow-hidden");
-		} else {
-			document.body.classList.remove("overflow-hidden");
-		}
+		if (!isOpen) return;
+
+		document.body.classList.add("overflow-hidden");
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") onClose();
+		};
+		document.addEventListener("keydown", handleKeyDown);
+		contentRef.current?.focus();
+
 		return () => {
 			document.body.classList.remove("overflow-hidden");
+			document.removeEventListener("keydown", handleKeyDown);
 		};
-	}, [props.isOpen])
-
+	}, [isOpen, onClose]);
 
 	return (
 		<div
-			className={`modal-backdrop ${props.isOpen ? "open" : ""}`}
-			onClick={props.onClose}
-			tabIndex={-1}
-			aria-hidden={!props.isOpen}
+			className={`modal-backdrop ${isOpen ? "open" : ""}`}
+			onClick={onClose}
+			aria-hidden={!isOpen}
 		>
 			<div
-				className={`modal-content ${props.isOpen ? "open" : ""}`}
+				ref={contentRef}
+				className={`modal-content ${isOpen ? "open" : ""}`}
 				onClick={(e) => e.stopPropagation()}
 				role="dialog"
 				aria-modal="true"
+				aria-label={props.label}
+				tabIndex={-1}
 			>
 				<button
-					className="absolute top-1 right-6 text-3xl focus:outline-none cursor-pointer transition-opacity duration-200 hover:opacity-60"
-					style={{ color: "var(--color-text)" }}
-					onClick={props.onClose}
-					aria-label="Close modal"
+					type="button"
+					className="icon-link absolute top-3 right-3"
+					onClick={onClose}
+					aria-label="Close"
 				>
-					<i className="fa-solid fa-times text-lg" />
+					<X size={16} />
 				</button>
 				{props.children}
 			</div>

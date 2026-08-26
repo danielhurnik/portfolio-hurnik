@@ -1,30 +1,39 @@
 import ThemeSwitcher from "./helper-components/ThemeSwitcher";
 import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../i18n/translations";
 
 const Navbar = () => {
 	const { language, setLanguage } = useLanguage();
+	const t = translations[language];
 
 	return (
-		<nav className="w-full z-40 shrink-0" style={{ background: "var(--color-bg)" }}>
+		<header className="w-full z-40 shrink-0">
 			<div className="px-4 md:px-6">
 				<div className="flex justify-between items-center h-14">
-					<span
-						className="text-sm font-medium tracking-tight"
-						style={{ color: "var(--color-text)" }}
+					<a
+						href="#"
+						className="group flex items-baseline gap-2 no-underline"
+						aria-label="Daniel Hurník — home"
 					>
-						Daniel Hurník
-					</span>
-					<div className="flex items-center gap-3">
+						<span
+							className="text-sm font-semibold tracking-tight"
+							style={{ color: "var(--color-text)" }}
+						>
+							Daniel Hurník
+						</span>
+						<span
+							className="hidden sm:inline text-[11px]"
+							style={{ color: "var(--color-faint)" }}
+						>
+							/ {t.home.role}
+						</span>
+					</a>
+					<div className="flex items-center gap-2">
 						<button
+							type="button"
 							onClick={() => setLanguage(language === "en" ? "cs" : "en")}
-							className="text-xs px-2.5 py-1.5 rounded transition-colors duration-200 font-mono tracking-wider"
-							style={{
-								color: "var(--color-muted)",
-								border: "1px solid var(--color-border)",
-							}}
-							onMouseEnter={e => (e.currentTarget.style.color = "var(--color-text)")}
-							onMouseLeave={e => (e.currentTarget.style.color = "var(--color-muted)")}
-							aria-label="Switch language"
+							className="ghost-button text-[11px] px-2.5 py-1.5 font-mono tracking-wider cursor-pointer"
+							aria-label={t.nav.switchLanguage}
 						>
 							{language === "en" ? "CS" : "EN"}
 						</button>
@@ -32,7 +41,7 @@ const Navbar = () => {
 					</div>
 				</div>
 			</div>
-		</nav>
+		</header>
 	);
 };
 

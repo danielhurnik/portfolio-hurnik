@@ -13,40 +13,28 @@ export interface ModalProps {
 	positionTitle?: string;
 	personalAdvancements?: string[];
 	totalStayInPosition?: string;
+	company?: string;
+	meta?: string;
 }
 
-const About: React.FunctionComponent = () => {
+const emptyModalProps: ModalProps = { isOpen: false };
+
+const About: React.FunctionComponent<{ index: number }> = ({ index }) => {
 	const { language } = useLanguage();
 	const t = translations[language];
-
-	const emptyModalProps: ModalProps = {
-		isOpen: false,
-		acquiredSkills: [],
-		positionDescription: "",
-		positionTitle: "",
-		personalAdvancements: [],
-		totalStayInPosition: "",
-	};
-
 	const [modalOpen, setModalOpen] = React.useState<ModalProps>(emptyModalProps);
 
 	return (
 		<>
-			<Column title={t.columns.experience}>
+			<Column title={t.columns.experience} index={index}>
 				<WorkExperience setModalOpen={setModalOpen} />
 			</Column>
 			<Modal
 				isOpen={modalOpen.isOpen}
-				onClose={() => setModalOpen({ isOpen: false })}
+				onClose={() => setModalOpen(emptyModalProps)}
+				label={modalOpen.positionTitle}
 			>
-				<PositionDialog
-					isOpen={modalOpen.isOpen}
-					acquiredSkills={modalOpen.acquiredSkills}
-					personalAdvancements={modalOpen.personalAdvancements}
-					positionDescription={modalOpen.positionDescription}
-					positionTitle={modalOpen.positionTitle}
-					totalStayInPosition={modalOpen.totalStayInPosition}
-				/>
+				<PositionDialog {...modalOpen} />
 			</Modal>
 		</>
 	);
