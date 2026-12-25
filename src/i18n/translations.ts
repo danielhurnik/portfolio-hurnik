@@ -9,7 +9,7 @@ export const translations = {
     },
     home: {
       role: "Full-Stack Developer",
-      bio: "Full-stack developer from Ostrava, four years into building SaaS platforms and web apps. React and TypeScript on the front, .NET and Node.js behind it — with AI built into how I work, not bolted on at the end. I've shipped on large greenfield teams and run freelance projects end to end.",
+      bio: "Full-stack developer from Ostrava, five years into building SaaS platforms and web apps. React and TypeScript on the front, .NET and Node.js behind it — with AI built into how I work, not bolted on at the end. I've shipped on large greenfield teams and run freelance projects end to end.",
       labels: {
         role: "Role",
         focus: "Focus",
@@ -22,7 +22,7 @@ export const translations = {
         role: "AI-Powered Full-Stack Developer",
         focus: "React, TypeScript, .NET, AI",
         stack: "React, TS, C#/.NET, Node.js, SQL",
-        experience: "4+ years",
+        experience: "5+ years",
         languages: "Czech, English, Russian",
         location: "Ostrava, CZ · Hybrid / Remote",
       },
@@ -96,7 +96,7 @@ export const translations = {
       ],
     },
     skills: {
-      bio: "Four years of SaaS and web development, now working across the full stack with AI as part of the toolchain. I care about clean code, sensible architecture and shipping things that actually work.",
+      bio: "Five years of SaaS and web development, now working across the full stack with AI as part of the toolchain. I care about clean code, sensible architecture and shipping things that actually work.",
       groups: {
         frontend: "Frontend",
         backend: "Backend & Data",
@@ -161,7 +161,7 @@ export const translations = {
     },
     home: {
       role: "Full-Stack Developer",
-      bio: "Full-stack vývojář z Ostravy, čtvrtým rokem stavím SaaS platformy a webové aplikace. React a TypeScript na frontendu, .NET a Node.js za ním — a AI zapojenou přímo do vývoje, ne přilepenou na konci. Prošel jsem si velké greenfield týmy i freelance projekty vedené od začátku do konce.",
+      bio: "Full-stack vývojář z Ostravy, už pět let stavím SaaS platformy a webové aplikace. React a TypeScript na frontendu, .NET a Node.js za ním — a AI zapojenou přímo do vývoje, ne přilepenou na konci. Prošel jsem si velké greenfield týmy i freelance projekty vedené od začátku do konce.",
       labels: {
         role: "Pozice",
         focus: "Zaměření",
@@ -174,7 +174,7 @@ export const translations = {
         role: "AI-Powered Full-Stack Developer",
         focus: "React, TypeScript, .NET, AI",
         stack: "React, TS, C#/.NET, Node.js, SQL",
-        experience: "4+ roky",
+        experience: "5+ let",
         languages: "Čeština, Angličtina, Ruština",
         location: "Ostrava, CZ · Hybridně / Na dálku",
       },
@@ -248,7 +248,7 @@ export const translations = {
       ],
     },
     skills: {
-      bio: "Čtyři roky praxe v SaaS a webovém vývoji, dnes napříč celým stackem a s AI jako součástí nástrojů. Záleží mi na čistém kódu, rozumné architektuře a na tom, aby výsledek fungoval.",
+      bio: "Pět let praxe v SaaS a webovém vývoji, dnes napříč celým stackem a s AI jako součástí nástrojů. Záleží mi na čistém kódu, rozumné architektuře a na tom, aby výsledek fungoval.",
       groups: {
         frontend: "Frontend",
         backend: "Backend a data",

@@ -24,7 +24,7 @@ export const en = {
 		education: "Education",
 	},
 	profile:
-		"Full-stack developer with four years building SaaS platforms and web applications. React and TypeScript on the front, .NET and Node.js behind it, with AI tooling built into the day-to-day workflow. Experienced both on large greenfield teams and running freelance projects end to end.",
+		"Full-stack developer with five years building SaaS platforms and web applications. React and TypeScript on the front, .NET and Node.js behind it, with AI tooling built into the day-to-day workflow. Experienced both on large greenfield teams and running freelance projects end to end.",
 	experience: [
 		{
 			role: "AI-Powered Full-Stack Developer",
@@ -101,7 +101,7 @@ export const cs = {
 		education: "Vzdělání",
 	},
 	profile:
-		"Full-stack vývojář se čtyřletou praxí ve vývoji SaaS platforem a webových aplikací. React a TypeScript na frontendu, .NET a Node.js za ním, s AI nástroji zapojenými přímo do denního workflow. Zkušenosti z velkých greenfield týmů i z freelance projektů vedených od začátku do konce.",
+		"Full-stack vývojář s pětiletou praxí ve vývoji SaaS platforem a webových aplikací. React a TypeScript na frontendu, .NET a Node.js za ním, s AI nástroji zapojenými přímo do denního workflow. Zkušenosti z velkých greenfield týmů i z freelance projektů vedených od začátku do konce.",
 	experience: [
 		{
 			role: "AI-Powered Full-Stack Developer",
