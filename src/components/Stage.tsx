@@ -25,6 +25,7 @@ interface StageProps {
 	onTalk: (index: number) => void;
 	onCv: () => void;
 	onEscape: () => void;
+	onProgress: (done: number) => void;
 	onReady: () => void;
 	onFail: () => void;
 }
@@ -57,6 +58,9 @@ export default function Stage(props: StageProps) {
 					night: latest.current.night,
 					language: latest.current.language,
 					names: latest.current.names,
+					onProgress: (done) => {
+						if (!cancelled) latest.current.onProgress(done);
+					},
 					reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
 				});
 				if (cancelled) return created.dispose();

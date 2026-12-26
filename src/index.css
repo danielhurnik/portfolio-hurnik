@@ -31,7 +31,7 @@
 
 body { background: var(--sky) fixed; color: var(--ink); overflow: hidden; }
 .app { position: fixed; inset: 0; overflow: hidden; }
-.stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 0.9s; }
+.stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 0.4s; }
 .app[data-ready="true"] .stage { opacity: 1; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 h2:focus { outline: none; }
@@ -59,10 +59,21 @@ strong { font-weight: 650; }
 .app[data-view="stop"] .name { padding: 0.5rem 0.9rem; }
 .app:is([data-view="stop"], [data-view="play"]) .controls { padding-inline: 0.35rem; }
 
+/* Loading. The name is already where the overview will show it. */
+.loader { --done: 0.05; position: absolute; z-index: 20; inset: 0; padding: clamp(1.25rem, 5vh, 3.5rem) var(--gap); background: var(--sky); color: var(--over-sky); font-weight: 600; transition: opacity 0.5s, visibility 0s 0.5s; }
+.loader[data-open="true"] { opacity: 0; visibility: hidden; }
+.loader .big-name { width: min(27rem, 40vw); }
+.gauge { width: min(20rem, 40vw); height: 0.75rem; margin: 1.5rem 0 0.6rem; background: color-mix(in srgb, var(--over-sky) 22%, transparent); border-radius: 4px; overflow: hidden; }
+.gauge::before { content: ""; display: block; height: 100%; background: linear-gradient(90deg, #d9480f, var(--yellow)); transform: scaleX(var(--done)); transform-origin: left; transition: transform 0.35s ease-out; }
+
+/* Too faint to see, but enough for the browser to draw it. */
+.rehearsal { position: absolute; z-index: 21; inset: 0; pointer-events: none; }
+.rehearsal .panel { animation: none; opacity: 0.004; }
+
 /* Overview */
 .hero { position: absolute; z-index: 2; left: var(--gap); top: clamp(1.25rem, 5vh, 3.5rem); width: min(27rem, 40vw); color: var(--over-sky); pointer-events: none; animation: rise 0.7s 0.15s backwards; }
 .hero :is(a, button) { pointer-events: auto; }
-h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 850; font-stretch: 118%; line-height: 0.94; letter-spacing: -0.025em; margin-left: -0.04em; }
+h1, .big-name { font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 850; font-stretch: 118%; line-height: 0.94; letter-spacing: -0.025em; margin-left: -0.04em; }
 .intro { margin-top: 1rem; padding: 0.8rem 1rem 0.9rem; background: var(--sheet); color: var(--ink); border-radius: 4px; }
 .role { font-size: clamp(1.1rem, 1.5vw, 1.3rem); font-weight: 700; }
 .bio { margin-top: 0.25rem; font-weight: 450; text-wrap: pretty; }
@@ -205,7 +216,10 @@ h3 { font-weight: 700; }
 	.name { font-size: 0.9375rem; }
 	.cv { display: none; }
 	.hero { width: auto; right: var(--gap); top: 3.4rem; }
-	h1 { font-size: clamp(2.3rem, 12vw, 3.4rem); }
+	.loader { padding-top: 3.4rem; }
+	.loader .big-name { width: auto; }
+	.gauge { width: min(20rem, 70vw); }
+	h1, .big-name { font-size: clamp(2.3rem, 12vw, 3.4rem); }
 	.intro { margin-top: 0.5rem; padding: 0.6rem 0.8rem 0.7rem; }
 	.bio { font-size: 0.9375rem; line-height: 1.4; }
 	.hero .text-link { padding-inline: 0.65rem; }
@@ -262,7 +276,7 @@ h3 { font-weight: 700; }
 }
 @media print {
 	body, .app, .panel, .content { position: static; overflow: visible; max-height: none; }
-	.stage, .signs, .dock, .controls, .panel > footer { display: none; }
+	.stage, .loader, .rehearsal, .signs, .dock, .controls, .panel > footer { display: none; }
 }
 
 @media (max-height: 480px) and (min-width: 760px) {
