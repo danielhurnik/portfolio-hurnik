@@ -40,6 +40,7 @@ export const PROJECTS: ProjectMeta[] = [
 	{
 		skills: ["Go", "SQLite", "React Native", "Expo", "TypeScript"],
 		github: repo("Hairpin"),
+		demo: hosted("hairpin", "#0b0c0f"),
 		status: "wip",
 	},
 	{
@@ -51,6 +52,7 @@ export const PROJECTS: ProjectMeta[] = [
 	{
 		skills: ["Next.js 16", "React 19", "TypeScript", "Prisma", "PostgreSQL", "GraphQL", "Playwright", "MUI"],
 		github: repo("2LLazy"),
+		demo: hosted("2llazy"),
 		status: "wip",
 	},
 	{

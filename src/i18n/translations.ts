@@ -31,7 +31,7 @@ export const translations = {
           period: "May 2026 – Present",
           skills: ["C#", ".NET", "Entity Framework", "React", "TypeScript", "SQL", "REST APIs", "AI Integration"],
           link: { label: "See Screentix", url: "https://www.screentix.cz/", preview: "/screentix-en.webp" },
-          advancements: ["A product live with customers", "Startup-style team", "Full-stack ownership"],
+          advancements: ["A product in live use", "Startup-style team", "Full-stack ownership"],
           description: `- My main work is Screentix, a platform that runs the screens in conferences, shops, restaurants and offices from one dashboard
 - Pair a TV with a code, design a layout, schedule it to the minute and publish: every screen changes within seconds
 - It ran 40+ screens at Update Conference in Prague, a three-day event with more than 1,000 people
@@ -122,7 +122,14 @@ export const translations = {
             ],
             note: "Made-up people and no server. The map is a sketch; the phone app has a real one.",
           },
-          null,
+          {
+            steps: [
+              "Take the tofu run in Jobs and collect the pay a second later",
+              "Buy an engine upgrade and watch the car's rating go up",
+              "Race a rival and follow the gap corner by corner",
+            ],
+            note: "The real app. The Go server's rules run in this page and the timers are 60 times faster.",
+          },
           {
             steps: [
               "Follow the green button: hit the paywall, get a key, buy a report",
@@ -130,6 +137,14 @@ export const translations = {
               "Ask about hydrogen compressors and watch the publisher's side",
             ],
             note: "The project's real rules, with a made-up knowledge base and no real money.",
+          },
+          {
+            steps: [
+              "Hover over a match score, or tap it, to see the reasons",
+              "Search for Java backend and see the ranking change",
+              "In Saved, track the Tramvaj 99 job and see why it stops you",
+            ],
+            note: "The real screens and ranking, with invented jobs and companies.",
           },
         ],
       },
@@ -174,9 +189,9 @@ export const translations = {
           title: "2LLazy",
           description: "A job-search and application tracker for developers. It collects postings from public job boards and company hiring systems, ranks them and follows each application through to the interview.",
           points: [
-            "BM25 ranking against a hand-built list of skills",
-            "The same input always gives the same result",
-            "No API keys and no paid services",
+            "Scores each job by title, keywords, city, level, date and salary, and shows the reasons",
+            "The rules are fixed and readable, and the ranking learns from what you save and hide",
+            "Works without API keys or paid services",
           ],
         },
         {
@@ -370,7 +385,14 @@ export const translations = {
             ],
             note: "Lidé jsou vymyšlení a server tu není. Mapa je jen náčrt, v telefonu je skutečná.",
           },
-          null,
+          {
+            steps: [
+              "V záložce Jobs vezměte rozvoz tofu a za vteřinu si vyzvedněte výplatu",
+              "Kupte vylepšení motoru a sledujte, jak stoupne hodnocení auta",
+              "Zajeďte závod a sledujte náskok zatáčku po zatáčce",
+            ],
+            note: "Skutečná aplikace. Pravidla serveru v Go tu běží přímo ve stránce a čas plyne 60krát rychleji.",
+          },
           {
             steps: [
               "Jděte za zeleným tlačítkem: narazte na paywall, získejte klíč a kupte dokument",
@@ -378,6 +400,14 @@ export const translations = {
               "Zeptejte se anglicky na vodíkové kompresory a sledujte stranu vydavatele",
             ],
             note: "Skutečná pravidla projektu, vymyšlená znalostní báze a žádné skutečné peníze.",
+          },
+          {
+            steps: [
+              "Najeďte na shodu v procentech nebo na ni klepněte a uvidíte důvody",
+              "Vyhledejte Java backend a sledujte, jak se pořadí změní",
+              "V uložených (Saved) stiskněte Track u nabídky Tramvaj 99 a uvidíte, proč vás zastaví",
+            ],
+            note: "Skutečné obrazovky i řazení, jen nabídky a firmy jsou vymyšlené.",
           },
         ],
       },
@@ -422,9 +452,9 @@ export const translations = {
           title: "2LLazy",
           description: "Nástroj na hledání práce a správu přihlášek pro vývojáře. Sbírá nabídky z veřejných pracovních portálů a náborových systémů firem, řadí je a sleduje každou přihlášku až k pohovoru.",
           points: [
-            "Řazení pomocí BM25 podle vlastního seznamu dovedností",
-            "Stejný vstup dá vždy stejný výsledek",
-            "Bez API klíčů a placených služeb",
+            "Hodnotí nabídky podle názvu, klíčových slov, města, úrovně, data a mzdy a ukazuje důvody",
+            "Pravidla jsou pevná a čitelná a pořadí se učí z toho, co si uložíte a skryjete",
+            "Funguje bez API klíčů a placených služeb",
           ],
         },
         {

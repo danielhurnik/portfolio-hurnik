@@ -1,0 +1,1 @@
+function t(n){return typeof n=="object"&&n!==null&&!Array.isArray(n)}function s(n){try{return JSON.stringify(n)??String(n)}catch{return String(n)}}function i(n){return n instanceof Error?n.cause?`${n.message} (cause: ${String(n.cause)})`:n.message:t(n)&&"message"in n?String(n.message):typeof n=="string"?n:s(n)}export{i as e,t as i};
