@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { buildChair, buildDecor } from "./decor";
-import { buildKeyboard } from "./keyboard";
+import { buildDeskMat, MAT } from "./deskMat";
+import { buildDrinks } from "./drinks";
+import { buildKeyboard, buildMouse } from "./keyboard";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { HEADFRAME_X, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { buildVisitorProps, DUCK } from "./player";
@@ -40,6 +42,16 @@ function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Materia
 	group.add(body.build());
 	const pack = backpack && new Kit().box(backpack, [0.38, 0.5, 0.2], [0, 1.24, -0.32]).box(m.yellow, [0.24, 0.16, 0.06], [0, 1.16, -0.44]).build();
 	if (pack) group.add(pack);
+	// Daniel is the one with the backpack, and he never works without his headphones.
+	if (backpack) {
+		const headphones = new Kit().put(m.coal, new THREE.TorusGeometry(0.272, 0.021, 10, 36, Math.PI), [0, 1.72, -0.03]);
+		for (const side of [-1, 1])
+			headphones
+				.cyl(m.coal, 0.088, 0.088, 0.06, [side * 0.25, 1.69, -0.03], 24, [0, 0, Math.PI / 2])
+				.cyl(m.steelDark, 0.076, 0.076, 0.05, [side * 0.212, 1.69, -0.03], 24, [0, 0, Math.PI / 2])
+				.cyl(m.concrete, 0.05, 0.05, 0.006, [side * 0.282, 1.69, -0.03], 24, [0, 0, Math.PI / 2]);
+		group.add(headphones.build());
+	}
 	const limb = (mat: THREE.Material, end: THREE.Material, width: number, length: number, at: V3) => {
 		const part = new Kit().box(mat, [width, length, width], [0, -length / 2, 0]).box(end, [width * 1.1, 0.13, width * 1.5], [0, -length, width * 0.2]).build();
 		part.position.set(...at);
@@ -69,7 +81,9 @@ function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Materia
 			if (pack) pack.visible = sit < 0.5;
 			// Whoever types at a desk brings both hands together over the keyboard.
 			const [lift, tap] = [1.25 + sit * 0.25, 0.1 - sit * 0.05];
-			arms[0].rotation.set(-swing - work * (lift + Math.sin(time * 13) * tap), work * sit * 0.28, 0, "YXZ");
+			// Every now and then the right hand goes to the mouse.
+			const mouse = sit * THREE.MathUtils.smoothstep(Math.sin(time * 0.55), 0.35, 0.6);
+			arms[0].rotation.set(-swing - work * (lift + Math.sin(time * 13) * tap * (1 - mouse)), work * sit * (0.28 - mouse * (0.4 + Math.sin(time * 2.6) * 0.035)), 0, "YXZ");
 			arms[1].rotation.set(swing - work * (lift + Math.cos(time * 11) * tap), work * sit * -0.28, 0, "YXZ");
 			group.position.y += Math.abs(Math.sin(time * 9)) * 0.05 * stride - sit * 0.4;
 		},
@@ -117,15 +131,17 @@ function buildStations(m: Materials, kit: Kit) {
 	for (const x of [-0.18, 0.18]) kit.cyl(m.steelDark, 0.2, 0.2, 0.12, [x, 0.2, 0], 12, [0, 0, Math.PI / 2]);
 	kit.box(m.steelDark, [0.3, 0.3, 0.3], [0, 0.36, 0]);
 
-	// Freelance: a laptop, coffee, a plant and a parasol. Own boss, own weather.
+	// Freelance: Daniel's desk at home, with a big display, coffee, a plant and a parasol. Own boss, own weather.
 	kit.place(DESK[0], LEVELS[1] + 0.13, DESK[1], DESK_TURN);
-	desk(1.4);
-	kit.box(m.concrete, [0.6, 0.04, 0.42], [-0.05, 1.01, 0.08]);
-	kit.box(m.steelDark, [0.62, 0.42, 0.03], [-0.05, 1.22, -0.17], [-0.2, 0, 0]);
-	kit.box(m.screen, [0.56, 0.36, 0.02], [-0.05, 1.22, -0.148], [-0.2, 0, 0]);
-	kit.cyl(m.rust, 0.07, 0.06, 0.15, [0.48, 1.07, 0.12], 10);
-	kit.cyl(m.brick, 0.15, 0.11, 0.26, [-0.56, 1.12, -0.08], 8);
-	for (let i = 0; i < 5; i++) kit.put(m.leaf, new THREE.ConeGeometry(0.06, 0.45, 4), [-0.56 + Math.cos(i * 1.3) * 0.08, 1.42, -0.08 + Math.sin(i * 1.3) * 0.08], [Math.sin(i * 1.3) * 0.45, 0, -Math.cos(i * 1.3) * 0.45]);
+	desk(1.6);
+	screen(0.12, 1.5, 1.08, 0.62);
+	kit.box(m.steelDark, [0.2, 0.58, 0.012], [-0.3, 1.5, -0.1]);
+	for (let i = 0; i < 6; i++) kit.box(i === 2 ? m.codeB : m.codeA, [0.1 + ((i * 3) % 4) * 0.015, 0.02, 0.012], [-0.32 + (i % 2) * 0.02, 1.73 - i * 0.055, -0.092]);
+	code(0.12, 1.73, 6, 4);
+	for (const side of [-1, 1]) kit.beam(m.coal, [0.12, 1.008, -0.2], [0.12 + side * 0.34, 1.008, -0.03], 0.034);
+	kit.cyl(m.rust, 0.07, 0.06, 0.15, [0.68, 1.07, -0.22], 10);
+	kit.cyl(m.brick, 0.13, 0.1, 0.24, [-0.64, 1.11, -0.18], 8);
+	for (let i = 0; i < 5; i++) kit.put(m.leaf, new THREE.ConeGeometry(0.06, 0.45, 4), [-0.64 + Math.cos(i * 1.3) * 0.08, 1.4, -0.18 + Math.sin(i * 1.3) * 0.08], [Math.sin(i * 1.3) * 0.45, 0, -Math.cos(i * 1.3) * 0.45]);
 	kit.beam(m.wood, [-0.85, 0, -0.25], [-0.85, 2.75, -0.25], 0.07);
 	for (let i = 0; i < 8; i++) {
 		const a = (i / 8) * Math.PI * 2;
@@ -156,7 +172,6 @@ function buildStations(m: Materials, kit: Kit) {
 	kit.box(m.codeA, [0.24, 0.3, 0.02], [0.28, 1.54, -0.095]);
 	kit.box(m.paper, [0.56, 0.03, 0.19], [0, 1.005, 0.16]);
 	for (let row = 0; row < 3; row++) kit.box(m.concrete, [0.5, 0.012, 0.035], [0, 1.026, 0.11 + row * 0.048]);
-	kit.box(m.paper, [0.07, 0.03, 0.11], [0.4, 1.005, 0.17]);
 	kit.box(m.paper, [0.22, 0.5, 0.48], [0.58, 0.27, 0]);
 	kit.box(m.blue, [0.16, 0.03, 0.02], [0.58, 0.44, 0.245]);
 	kit.cyl(m.blue, 0.06, 0.05, 0.13, [-0.58, 1.06, 0.1], 14);
@@ -265,15 +280,18 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 		group.add(chair.group);
 		return chair;
 	});
-	// The same keyboard at both jobs, in front of whoever sits there.
+	const onDesk = (thing: THREE.Object3D, level: number, x: number, z: number, lift = 0) => {
+		thing.position.set(DESK[0] + x * Math.cos(DESK_TURN) + z * Math.sin(DESK_TURN), LEVELS[level] + 0.13 + 0.99 + lift, DESK[1] - x * Math.sin(DESK_TURN) + z * Math.cos(DESK_TURN));
+		thing.rotation.y = DESK_TURN;
+		group.add(thing);
+	};
+	onDesk(buildDeskMat(m), 1, 0.13, 0.112);
+	// The same keyboard at home and at both jobs, in front of whoever sits there.
 	const keyboard = buildKeyboard(m);
-	for (const level of [0, 2]) {
-		const copy = level ? keyboard.clone() : keyboard;
-		const [x, z] = [0.18, 0.17];
-		copy.position.set(DESK[0] + x * Math.cos(DESK_TURN) + z * Math.sin(DESK_TURN), LEVELS[level] + 0.13 + 0.99, DESK[1] - x * Math.sin(DESK_TURN) + z * Math.cos(DESK_TURN));
-		copy.rotation.y = DESK_TURN;
-		group.add(copy);
-	}
+	for (const level of [1, 0, 2]) onDesk(level === 1 ? keyboard : keyboard.clone(), level, 0.18, 0.17, level === 1 ? MAT : 0);
+	LEVELS.forEach((_, level) => onDesk(buildMouse(m, level === 3 ? m.paper : m.coal), level, 0.635, 0.19, level === 1 ? MAT : 0));
+	const drinks = buildDrinks(m, LEVELS.map((y) => [DESK[0], y + 0.13, DESK[1], DESK_TURN]));
+	group.add(drinks.group);
 	const decor = buildDecor(m);
 	group.add(decor.group);
 
@@ -478,6 +496,7 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 			});
 
 			decor.update(elapsed, night);
+			drinks.update(elapsed);
 			crew.forEach((worker, i) => {
 				const base = LEVELS[[2, 2, 3, 3][i]] + 0.13;
 				worker.group.position.y = base;

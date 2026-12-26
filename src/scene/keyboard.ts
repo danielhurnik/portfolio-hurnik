@@ -103,7 +103,7 @@ function capSides(w: number) {
 	return sides;
 }
 
-/** The keyboard, lying at the origin with its keys facing +z. All copies share their shapes. */
+/** The keyboard, lying at the origin with its keys facing up and its space bar towards +z. All copies share their shapes. */
 export function buildKeyboard(m: Materials) {
 	const white = new THREE.MeshStandardMaterial({ color: "#d9d4d0", roughness: 0.55 });
 	const tinted = new THREE.MeshStandardMaterial({ color: "#587a91", roughness: 0.55 });
@@ -142,4 +142,15 @@ export function buildKeyboard(m: Materials) {
 		.build();
 	group.add(board);
 	return group;
+}
+
+/** A mouse at the origin, its buttons towards -z. */
+export function buildMouse(m: Materials, shell: THREE.Material) {
+	const [w, h, l] = [0.058, 0.056, 0.098];
+	const over = (angle: number): [number, number, number] => [0, Math.sin(angle) * h, -Math.cos(angle) * l];
+	return new Kit()
+		.put(shell, new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(w, h, l))
+		.pipe(m.steelDark, [0.15, 0.5, 0.85, 1.2, 1.5].map(over), 0.0022, 12, 6)
+		.cyl(m.concrete, 0.013, 0.013, 0.012, [0, Math.sin(0.85) * h, -Math.cos(0.85) * l], 16, [0, 0, Math.PI / 2])
+		.build();
 }
