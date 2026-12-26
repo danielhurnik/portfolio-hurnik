@@ -365,7 +365,7 @@ export async function createWorld(options: WorldOptions) {
 	let composer: EffectComposer | null = null;
 	let bloom: UnrealBloomPass | null = null;
 	if (!coarse) {
-		const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 });
+		const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
 		composer = new EffectComposer(renderer, target);
 		composer.addPass(new RenderPass(scene, camera));
 		bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.55, 1);

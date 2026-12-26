@@ -363,13 +363,13 @@ export function buildHeadframe(m: Materials) {
 function person(kit: Kit, m: Materials, shirt: THREE.Material, [x, y, z]: V3, turn = 0, helmet = true) {
 	kit.box(m.steelDark, [0.34, 0.8, 0.26], [x, y + 0.4, z], [0, turn, 0]);
 	kit.cyl(shirt, 0.24, 0.3, 0.75, [x, y + 1.12, z], 7);
-	kit.put(m.skin, new THREE.IcosahedronGeometry(0.2, 1), [x, y + 1.66, z]);
+	kit.put(m.skin, new THREE.IcosahedronGeometry(0.2, 2), [x, y + 1.66, z]);
 	if (helmet) kit.cyl(m.yellow, 0.1, 0.24, 0.16, [x, y + 1.82, z], 8);
 }
 
 function smallTree(kit: Kit, m: Materials, crown: THREE.Material, [x, y, z]: V3, s: number) {
 	kit.cyl(m.wood, 0.05 * s, 0.07 * s, 0.5 * s, [x, y + 0.25 * s, z], 5);
-	kit.put(crown, new THREE.IcosahedronGeometry(0.34 * s, 0), [x, y + 0.72 * s, z], [0, x * 7, 0]);
+	kit.put(crown, new THREE.IcosahedronGeometry(0.34 * s, 2), [x, y + 0.72 * s, z], [0, x * 7, 0]);
 }
 
 type Cargo = (elapsed: number) => void;
@@ -398,7 +398,7 @@ function loadBlastRadius(kit: Kit, m: Materials, parent: THREE.Object3D, x: numb
 	kit.beam(m.steelDark, [0, 1.6, 0], [0, 3.1, 0], 0.16);
 	for (const side of [-1.35, 1.35]) kit.beam(m.steelDark, [side, 1.7, 0], [0, 2.7, 0], 0.1);
 
-	const balls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial(), nodes.length);
+	const balls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial(), nodes.length);
 	const matrix = new THREE.Matrix4();
 	const reach = nodes.map(([nx, ny]) => Math.hypot(nx, (ny - 3.15) * 1.4) / 2.3);
 	const calm = new THREE.Color("#35c2a8");
@@ -442,7 +442,7 @@ function loadThirdSpace(kit: Kit, m: Materials, parent: THREE.Object3D, x: numbe
 	}
 	for (const [px, pz, shirt] of [[1.25, 0.12, m.hivis], [1.5, 0.16, m.teal], [1.78, 0.1, m.yellow], [-0.05, 0.75, m.rust]] as const) {
 		kit.cyl(shirt, 0.055, 0.08, 0.24, [px, y + 0.12, pz], 6);
-		kit.put(m.skin, new THREE.IcosahedronGeometry(0.06, 0), [px, y + 0.3, pz]);
+		kit.put(m.skin, new THREE.IcosahedronGeometry(0.06, 2), [px, y + 0.3, pz]);
 	}
 
 	const pins = [[1.5, -0.4, m.hivis, 1.15], [-1.95, -0.5, m.teal, 1.35], [-0.05, 0.8, m.yellow, 0.45]].map(([px, pz, mat, lift]) => {
@@ -553,7 +553,7 @@ function loadPaidGate(kit: Kit, m: Materials, parent: THREE.Object3D, x: number)
 	kit.box(m.steelDark, [0.44, 0.22, 0.04], [rx, y + 1.6, 0.59]);
 	for (const dx of [-0.11, 0.11]) kit.box(m.signalGreen, [0.09, 0.09, 0.03], [rx + dx, y + 1.61, 0.62]);
 	kit.beam(m.steelDark, [rx, y + 1.8, 0.35], [rx, y + 2.05, 0.35], 0.05);
-	kit.put(m.signal, new THREE.IcosahedronGeometry(0.07, 1), [rx, y + 2.1, 0.35]);
+	kit.put(m.signal, new THREE.IcosahedronGeometry(0.07, 2), [rx, y + 2.1, 0.35]);
 	for (const dx of [-0.17, 0.17]) kit.box(m.steelDark, [0.16, 0.56, 0.22], [rx + dx, y + 0.28, 0.35]);
 	kit.beam(m.steelDark, [rx - 0.3, y + 1.15, 0.4], [rx - 0.62, y + 1.0, 0.66], 0.13);
 	kit.beam(m.steelDark, [rx + 0.34, y + 1.2, 0.35], [rx + 0.42, y + 0.7, 0.42], 0.13);
@@ -747,7 +747,7 @@ export function buildDetails(m: Materials) {
 	const tuft = new Kit();
 	for (const [dx, dz, lean] of [[0, 0, 0], [0.12, 0.04, -0.3], [-0.11, 0.05, 0.3]]) tuft.put(m.leaf, new THREE.ConeGeometry(0.07, 0.55, 3), [dx, 0.26, dz], [0, 0, lean]);
 	scatter((tuft.build().children[0] as THREE.Mesh).geometry, m.leaf, 480, 1);
-	const flower = () => new THREE.IcosahedronGeometry(0.12, 0).translate(0, 0.42, 0);
+	const flower = () => new THREE.IcosahedronGeometry(0.12, 1).translate(0, 0.42, 0);
 	scatter(flower(), m.yellow, 110, 1);
 	scatter(flower(), m.paper, 85, 0.9);
 	scatter(flower(), m.blossom, 65, 0.9);
