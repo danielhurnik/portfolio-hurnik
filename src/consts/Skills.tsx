@@ -50,7 +50,7 @@ export const skillGroups: SkillGroup[] = [
 			"OpenAI API",
 			"MCP",
 			"RAG",
-			"Prompt Engineering",
+			"Multi-agent Orchestration",
 			"Ollama",
 			"GitHub Copilot",
 			"AI-assisted Review",

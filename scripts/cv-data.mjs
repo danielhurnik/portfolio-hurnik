@@ -76,7 +76,7 @@ export const en = {
 	skills: [
 		["Frontend", "React, TypeScript, JavaScript, Next.js, Vue.js, Redux Toolkit, TanStack Query, Tailwind CSS, SASS, Material UI"],
 		["Backend & Data", "C#, .NET, Entity Framework, Node.js, Express.js, PostgreSQL, SQL Server, Prisma, Supabase, Neon, GraphQL, REST APIs"],
-		["AI & Automation", "Claude Code, Anthropic & OpenAI APIs, MCP, RAG, prompt engineering, Ollama, GitHub Copilot"],
+		["AI & Automation", "Claude Code, Anthropic & OpenAI APIs, MCP, RAG, multi-agent orchestration, Ollama, GitHub Copilot"],
 		["Tooling", "Vite, Webpack, Nx, Git, GitHub Actions, Vitest, Jest, Playwright, Docker, Jira"],
 	],
 	languages: [
@@ -153,7 +153,7 @@ export const cs = {
 	skills: [
 		["Frontend", "React, TypeScript, JavaScript, Next.js, Vue.js, Redux Toolkit, TanStack Query, Tailwind CSS, SASS, Material UI"],
 		["Backend a data", "C#, .NET, Entity Framework, Node.js, Express.js, PostgreSQL, SQL Server, Prisma, Supabase, Neon, GraphQL, REST API"],
-		["AI a automatizace", "Claude Code, Anthropic & OpenAI API, MCP, RAG, prompt engineering, Ollama, GitHub Copilot"],
+		["AI a automatizace", "Claude Code, Anthropic & OpenAI API, MCP, RAG, orchestrace více AI agentů, Ollama, GitHub Copilot"],
 		["Nástroje", "Vite, Webpack, Nx, Git, GitHub Actions, Vitest, Jest, Playwright, Docker, Jira"],
 	],
 	languages: [
