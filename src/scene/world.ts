@@ -654,7 +654,7 @@ export async function createWorld(options: WorldOptions) {
 		if (onFoot) updateGaze(dt);
 		if (playing) player.update(dt, k);
 		const lift = life.update(elapsed, reducedMotion ? 0.05 : dt, stop, k, playing ? player : null);
-		furnace.lift.position.y = playing ? player.lift : lift;
+		furnace.setLift(playing ? player.lift : lift);
 		furnace.liftMat.color.set("#ffd58a").multiplyScalar(0.9 + k * 0.5);
 		const climb = 0.5 - 0.5 * Math.cos(elapsed * 0.34);
 		if (playing) furnace.skip.position.set(...player.trolley);

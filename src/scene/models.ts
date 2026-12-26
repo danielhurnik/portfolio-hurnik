@@ -157,12 +157,58 @@ export function buildFurnace(m: Materials) {
 	const lift = cage.build();
 	lift.position.set(5.3, LEVELS[3], 2.6);
 	group.add(lift);
-	const rails = new Kit();
-	for (const x of [4.7, 5.9]) rails.beam(m.steelDark, [x, 0, 2.1], [x, 20, 2.1], 0.16);
-	for (let y = 2; y < 20; y += 3) rails.beam(m.steelDark, [4.7, y, 2.1], [3.5, y, 2.1], 0.12);
-	group.add(rails.build());
 
-	return { group, rings, skip, lift, liftMat };
+	// The shaft: four posts tied to every platform, open to the front and to the furnace.
+	const [left, right, back, front, crown] = [4.62, 6.16, 1.8, 3.42, 20.5];
+	const shaft = new Kit();
+	for (const x of [left, right]) for (const z of [back, front]) shaft.beam(m.steelDark, [x, 0, z], [x, crown, z], 0.14);
+	const ties = [0.7, ...[...LEVELS].reverse(), crown];
+	ties.forEach((y, i) => {
+		shaft.beam(m.steelDark, [left, y, back], [right, y, back], 0.12);
+		shaft.beam(m.steelDark, [right, y, back], [right, y, front], 0.12);
+		if (i > 0) shaft.beam(m.steelDark, [left, ties[i - 1], back], [right, y, back], 0.08);
+		if (y !== crown) for (const z of [back, front]) shaft.beam(m.steelDark, [4.2, y, z], [left, y, z], 0.16);
+	});
+	shaft.beam(m.steelDark, [left, crown, front], [right, crown, front], 0.12);
+	shaft.beam(m.steelDark, [left, crown, back], [left, crown, front], 0.12);
+	for (const z of [back, front]) shaft.beam(m.steel, [3.5, 19.8, 3.5], [left, crown, z], 0.16);
+
+	// The winding wheel on top. The cabin hangs on one side of it and its counterweight on the other.
+	const [cabinX, weightX, axle] = [5.3, 6.46, 21.5];
+	const radius = (weightX - cabinX) / 2;
+	const hub = cabinX + radius;
+	for (const z of [back, front]) for (const x of [left, right]) shaft.beam(m.yellow, [x, crown, z], [hub, axle, z], 0.16);
+	shaft.beam(m.steelDark, [hub, axle, back - 0.1], [hub, axle, front + 0.1], 0.14);
+	group.add(shaft.build());
+	const spokes = new Kit().put(m.yellow, new THREE.TorusGeometry(radius, 0.09, 8, 24), [0, 0, 0]);
+	for (let i = 0; i < 3; i++) {
+		const [c, s] = [Math.cos((i * Math.PI) / 3) * radius, Math.sin((i * Math.PI) / 3) * radius];
+		spokes.beam(m.yellow, [-c, -s, 0], [c, s, 0], 0.09);
+	}
+	const wheel = spokes.build();
+	wheel.position.set(hub, axle, 2.6);
+	const weight = new Kit().box(m.rustDark, [0.3, 1.6, 0.8], [0, 0, 0]).box(m.yellow, [0.32, 0.16, 0.82], [0, 0.5, 0]).build();
+	weight.position.set(weightX, 0, 2.6);
+	// One unit long, hanging down from the wheel; stretched to reach whatever it carries.
+	const cable = (x: number) => {
+		const made = new Kit().box(m.steelDark, [0.06, 1, 0.06], [0, -0.5, 0]).build();
+		made.position.set(x, axle, 2.6);
+		return made;
+	};
+	const cables = [cable(cabinX), cable(weightX)];
+	const hoist = new THREE.Group().add(wheel, weight, ...cables);
+	group.add(hoist);
+	/** Moves the cabin, and with it the wheel, the cables and the counterweight. */
+	const setLift = (y: number) => {
+		lift.position.y = y;
+		weight.position.y = 18.5 - y;
+		cables[0].scale.y = axle - y - 2.65;
+		cables[1].scale.y = axle - weight.position.y - 0.8;
+		wheel.rotation.z = y / radius;
+	};
+	setLift(LEVELS[3]);
+
+	return { group, rings, skip, lift, hoist, setLift, liftMat };
 }
 
 /** Four hot-blast stoves: one per group of skills, with a heat gauge each. */
