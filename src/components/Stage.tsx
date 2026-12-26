@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import type { FloorNames } from "../scene/floors";
 import type { Egg } from "../scene/life";
 import type { Action } from "../scene/player";
 import type { SignLanguage, SignNames } from "../scene/signposts";
@@ -15,6 +16,7 @@ interface StageProps {
 	night: boolean;
 	language: SignLanguage;
 	names: Record<SignLanguage, SignNames>;
+	floors: FloorNames;
 	insets: Insets;
 	labels: RefObject<Partial<Record<Section, HTMLElement | null>>>;
 	worldRef: RefObject<World | null>;
@@ -58,6 +60,7 @@ export default function Stage(props: StageProps) {
 					night: latest.current.night,
 					language: latest.current.language,
 					names: latest.current.names,
+					floors: latest.current.floors,
 					onProgress: (done) => {
 						if (!cancelled) latest.current.onProgress(done);
 					},

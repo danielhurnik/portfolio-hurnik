@@ -112,14 +112,10 @@ h1, .big-name { font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 850; font-st
 .play[data-reading="true"] .play-top { left: calc(var(--gap) + 9.5rem); }
 .app[data-view="play"] .name { display: none; }
 .prompt { position: absolute; z-index: 4; left: 50%; bottom: 5.2rem; translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem); font-weight: 700; }
-.prompt > p { background: var(--sheet); padding: 0.55rem 1rem; border-radius: 4px; font-weight: 600; }
+.prompt p { background: var(--sheet); padding: 0.55rem 1rem; border-radius: 4px; font-weight: 600; }
 .prompt button { display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; padding: 0.45rem 1.1rem 0.45rem 0.6rem; background: var(--yellow); color: var(--on-yellow); border-radius: 4px; box-shadow: 0 3px 0 #a87403; text-align: left; }
 .prompt kbd { display: grid; place-items: center; min-width: 1.9rem; height: 1.9rem; font: inherit; font-weight: 800; background: var(--on-yellow); color: var(--yellow); border-radius: 3px; }
-.floors { display: flex; flex-direction: column; gap: 0.3rem; }
-.floors button { background: var(--sheet); color: var(--ink); min-height: 2.5rem; padding-block: 0.25rem; box-shadow: none; }
-.floors button:hover { background: var(--yellow); color: var(--on-yellow); }
-.floors button:disabled { background: var(--yellow); color: var(--on-yellow); cursor: default; }
-@media (min-width: 760px) { .floors { margin-left: 25rem; } }
+.aim { position: absolute; z-index: 3; left: 50%; top: 50%; width: 0.5rem; height: 0.5rem; translate: -50% -50%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(3 16 24 / 0.65); pointer-events: none; }
 .stick, .jump { display: none; }
 @media (pointer: coarse) {
 	.prompt kbd { display: none; }

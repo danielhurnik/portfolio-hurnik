@@ -68,3 +68,6 @@ export const closeDemo = () => {
 	window.history.replaceState(null, "", window.location.hash.replace(/\/demo$/, ""));
 	window.dispatchEvent(new HashChangeEvent("hashchange"));
 };
+
+/** Short names of the floors for the lift, from the top down. */
+export const floorNames = ({ game }: Copy) => [...game.floors, game.ground];

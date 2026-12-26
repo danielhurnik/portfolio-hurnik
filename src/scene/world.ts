@@ -4,6 +4,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { createMaterials, Smooth, type V3 } from "./kit";
+import { createFloorPanel, type FloorNames } from "./floors";
 import { createLife, type Egg } from "./life";
 import grassUrl from "./scenery/grass.webp";
 import dayUrl from "./scenery/panorama-day.webp";
@@ -55,6 +56,8 @@ interface WorldOptions {
 	language: SignLanguage;
 	/** What the signposts say. */
 	names: Record<SignLanguage, SignNames>;
+	/** What the buttons in the lift say, from the top floor down. */
+	floors: FloorNames;
 	reducedMotion: boolean;
 	/** How much of the preparation is done, from 0 to 1. */
 	onProgress: (done: number) => void;
@@ -69,6 +72,7 @@ interface View {
 }
 
 const FOV = 30;
+const MIDDLE = new THREE.Vector2(0, 0);
 const HOT = new THREE.Color("#ff6a00");
 const COLD = new THREE.Color("#1c2a30");
 
@@ -225,6 +229,11 @@ export async function createWorld(options: WorldOptions) {
 	const player = createPlayer(materials, reducedMotion);
 	const signposts = createSignposts(materials, options.names);
 	signposts.setLanguage(options.language);
+	const floorPanel = createFloorPanel(materials, options.floors);
+	floorPanel.setLanguage(options.language);
+	furnace.lift.add(floorPanel.group);
+	/** The button in the middle of the view. */
+	let aimed: number | null = null;
 	await breathe();
 	onProgress(0.35);
 	const [panorama, trees, grass, yard] = await pictures;
@@ -406,7 +415,9 @@ export async function createWorld(options: WorldOptions) {
 		if (!action || (floor !== undefined && action.kind !== "lift")) return;
 		switch (action.kind) {
 			case "lift":
-				return player.sendLift(floor ?? (action.floor + 4) % 5);
+				floor ??= aimed ?? undefined;
+				if (floor !== undefined && player.sendLift(floor)) floorPanel.press(floor);
+				return;
 			case "trolley":
 				return player.rideTrolley(action.up);
 			case "egg":
@@ -516,7 +527,10 @@ export async function createWorld(options: WorldOptions) {
 		canvas.style.cursor = hovered ? "pointer" : "grab";
 		if (e.type === "pointerup" && drag.moved < 7) {
 			const hit = pickAt(e.clientX, e.clientY);
-			if (hit?.egg) findEgg(hit.egg);
+			// Without the mouse captured, or by touch, the buttons in the lift are clicked directly.
+			const floor = playing && !stop && player.action?.kind === "lift" ? floorPanel.find(raycaster) : null;
+			if (floor !== null) act(floor);
+			else if (hit?.egg) findEgg(hit.egg);
 			else if (playing && !stop) lock();
 			else if (hit?.section && !playing) options.onPick(hit.section, hit.index);
 		}
@@ -669,10 +683,19 @@ export async function createWorld(options: WorldOptions) {
 		const climb = 0.5 - 0.5 * Math.cos(elapsed * 0.34);
 		if (playing) furnace.skip.position.set(...player.trolley);
 		else furnace.skip.position.set(-14.1 + 10.3 * climb, 1.2 + 16.7 * climb, 2 - 1.5 * climb);
-		const next = JSON.stringify(onFoot ? player.action : null);
+		const choosing = onFoot && player.action?.kind === "lift" ? player.action : null;
+		aimed = null;
+		if (choosing && mouse) {
+			raycaster.setFromCamera(MIDDLE, camera);
+			const floor = floorPanel.find(raycaster);
+			if (floor !== choosing.floor) aimed = floor;
+		}
+		floorPanel.update(dt, choosing ? aimed : playing && player.area === "lift" ? player.liftFloor : null, choosing?.floor ?? null, k);
+		const action = choosing ? { ...choosing, aimed } : onFoot ? player.action : null;
+		const next = JSON.stringify(action);
 		if (next !== shownAction) {
 			shownAction = next;
-			options.onAction(onFoot ? player.action : null);
+			options.onAction(action);
 		}
 
 		spin = Math.max(0, spin - dt * 0.45);
@@ -890,7 +913,10 @@ export async function createWorld(options: WorldOptions) {
 		setNight(value: boolean) {
 			night = value;
 		},
-		setLanguage: signposts.setLanguage,
+		setLanguage(language: SignLanguage) {
+			signposts.setLanguage(language);
+			floorPanel.setLanguage(language);
+		},
 		setResting(value: boolean) {
 			if (value === resting) return;
 			resting = value;

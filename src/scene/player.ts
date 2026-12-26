@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { type Egg, SPOT } from "./life";
+import { PANEL } from "./floors";
 import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LANDING, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { POST_COLLIDERS } from "./signposts";
 import type { Section, Stop } from "./world";
@@ -10,7 +11,7 @@ export type Action =
 	| { kind: "stop"; section: Section; index: number }
 	| { kind: "egg"; egg: Egg }
 	| { kind: "talk"; index: number }
-	| { kind: "lift"; floor: number }
+	| { kind: "lift"; floor: number; aimed?: number | null }
 	| { kind: "trolley"; up: boolean }
 	| { kind: "cv" };
 
@@ -24,6 +25,8 @@ const SPAWN = { x: 21.8, z: 17.4 };
 const CAT_HOME = { x: 19.4, z: 16.4 };
 const LIFT = { x: 5.3, z: 2.6 };
 const CAGE = [4.62, 5.98, 2.12, 3.18] as const;
+/** Far enough from the back wall of the cabin to see all of its buttons. */
+const CAGE_BACK = 2.85;
 export const KIOSK: [number, number] = [32.6, 17.6];
 export const PHONE: [number, number] = [-18.4, 5.5];
 export const DUCK: [number, number] = [2.9, 5.25];
@@ -162,6 +165,8 @@ export function createPlayer(m: Materials, calm: boolean) {
 	let action: { act: Action; at: V3 } | null = null;
 
 	let liftFloor = GROUND;
+	/** In the lift the head turns by itself: to the buttons when stepping in, and to the way out after choosing. */
+	let nod: { to: "buttons" | "exit"; left: number } | null = null;
 	const lift = new Smooth(floorHeight(GROUND), 0.55);
 	let ride = 0;
 	let rideDirection = 0;
@@ -201,6 +206,11 @@ export function createPlayer(m: Materials, calm: boolean) {
 		return { area: "ground", x, z: PHONE[1] + 2.1, at: [x, 1.6, PHONE[1]] };
 	};
 
+	const board = () => {
+		area = "lift";
+		nod = { to: "buttons", left: 0.9 };
+	};
+
 	const move = (dt: number, azimuth: number) => {
 		let wishX = 0;
 		let wishZ = 0;
@@ -231,7 +241,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			const shaft: Box[] = liftReady(GROUND) ? [] : [[4.6, 6, 2, 3.2]];
 			for (let pass = 0; pass < 2; pass++) pushOut(next, [...BOXES, ...shaft], ROUNDS);
 			Object.assign(at, next);
-			if (liftReady(GROUND) && inBox(at.x, at.z, CAGE)) area = "lift";
+			if (liftReady(GROUND) && inBox(at.x, at.z, CAGE)) board();
 		} else {
 			const floor = area === "lift" ? liftFloor : (area as number);
 			const docked = liftReady(floor);
@@ -243,6 +253,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 					(docked && inBox(x, z, [3, 5.98, 2.12, 3.18]))
 				);
 			};
+			if (area === "lift" && next.z < CAGE_BACK) next.z = Math.min(CAGE_BACK, Math.max(next.z, at.z) + dt * 1.6);
 			if (floor !== GROUND) pushOut(next, [[-1.05, 0.3, 2.4, 4.25]], [[SPOT[0], SPOT[1], 0.3], [3.5, 3.5, 0.2], [-3.5, 3.5, 0.2], ...colleagues[floor]]);
 			if (free(next.x, at.z)) at.x = next.x;
 			else speed.x = 0;
@@ -250,7 +261,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			else speed.z = 0;
 			if (area === "lift") {
 				if (docked && !inBox(at.x, at.z, CAGE)) area = floor === GROUND ? "ground" : floor;
-			} else if (docked && inBox(at.x, at.z, CAGE)) area = "lift";
+			} else if (docked && inBox(at.x, at.z, CAGE)) board();
 		}
 
 		const floorY = area === "ground" ? groundHeight(at.x, at.z) : area === "lift" ? lift.value + 0.1 : LEVELS[area as number] + 0.13;
@@ -366,6 +377,10 @@ export function createPlayer(m: Materials, calm: boolean) {
 		get action() {
 			return action?.act ?? null;
 		},
+		/** The floor the lift stands at or travels to. */
+		get liftFloor() {
+			return liftFloor;
+		},
 		get lift() {
 			return lift.value;
 		},
@@ -393,6 +408,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			// A trembling hand doesn't stop a look at something.
 			if (gaze && (petting > 0 || Math.abs(yaw) + Math.abs(pitch) < 0.008)) return;
 			gaze = null;
+			if (nod?.to === "buttons") nod = null;
 			look.yaw += yaw;
 			look.pitch = THREE.MathUtils.clamp(look.pitch + pitch, -1.2, 1.25);
 		},
@@ -407,9 +423,10 @@ export function createPlayer(m: Materials, calm: boolean) {
 		sendLift(floor: number) {
 			if (area === "lift" && liftReady(liftFloor) && floor !== liftFloor) {
 				liftFloor = floor;
-				// Turn to face the way out.
-				gaze = { yaw: floor === GROUND ? Math.PI : Math.PI / 2, pitch: -0.05 };
+				nod = { to: "exit", left: 0.55 };
+				return true;
 			}
+			return false;
 		},
 		rideTrolley(up: boolean) {
 			const [x, ty, z] = trolleyAt(up ? 0 : 1);
@@ -487,6 +504,13 @@ export function createPlayer(m: Materials, calm: boolean) {
 			if (floor !== null && Math.hypot(at.x - LIFT.x, at.z - LIFT.z) < 5.5) liftFloor = floor;
 			if (area !== "trolley" && !hop && ride > 0 && area !== 0) ride = Math.max(0, ride - dt / 5);
 
+			if (nod) {
+				nod.left -= dt;
+				if (area !== "lift") nod = null;
+				else if (nod.to === "buttons") lookAt(LIFT.x, lift.value + PANEL.height, LIFT.z - PANEL.depth);
+				else if (nod.left <= 0) gaze = { yaw: liftFloor === GROUND ? Math.PI : Math.PI / 2, pitch: -0.05 };
+				if (nod && nod.left <= 0) nod = null;
+			}
 			if (input.turn) this.turn(-input.turn * dt * 2.1, 0);
 			if (gaze) {
 				const k = calm ? 1 : 1 - Math.exp(-dt * 5);
