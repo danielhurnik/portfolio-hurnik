@@ -207,7 +207,7 @@ function buildCat(m: Materials) {
 	const torso = part(
 		new Kit()
 			.add(m.fur, new THREE.SphereGeometry(0.26, 14, 10), new THREE.Matrix4().makeScale(0.92, 1.25, 1.05))
-			.put(m.paper, new THREE.SphereGeometry(0.12, 10, 8), [0, 0.12, 0.21]),
+			.put(m.fur, new THREE.SphereGeometry(0.12, 10, 8), [0, 0.12, 0.21]),
 	);
 	const face = new Kit()
 		.put(m.fur, new THREE.SphereGeometry(0.2, 14, 10))
@@ -224,7 +224,7 @@ function buildCat(m: Materials) {
 		front: front > 0,
 		// Diagonal pairs step together.
 		phase: side * front > 0 ? 0 : Math.PI,
-		leg: part(new Kit().cyl(m.fur, 0.065, 0.045, CAT_LEG, [0, -CAT_LEG / 2, 0], 8).put(m.paper, new THREE.SphereGeometry(0.066, 8, 6), [0, -CAT_LEG, 0.02])),
+		leg: part(new Kit().cyl(m.fur, 0.065, 0.045, CAT_LEG, [0, -CAT_LEG / 2, 0], 8).put(m.fur, new THREE.SphereGeometry(0.066, 8, 6), [0, -CAT_LEG, 0.02])),
 	}));
 	const tail = part(new Kit().pipe(m.fur, [[0, 0, 0], [0.22, 0.03, -0.08], [0.42, 0.16, -0.06], [0.46, 0.38, 0]], 0.05, 12, 6).put(m.fur, new THREE.SphereGeometry(0.05, 8, 6), [0.46, 0.38, 0]));
 	group.scale.setScalar(1.35);

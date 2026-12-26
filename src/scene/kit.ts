@@ -169,7 +169,7 @@ export const createMaterials = () => ({
 	smoke: paint("#f7f3ea", { roughness: 1 }),
 	denim: paint("#2f4468"),
 	jacket: paint("#2468b8"),
-	fur: paint("#26262c"),
+	fur: paint("#121215", { roughness: 0.58 }),
 	water: paint("#4d9dba", { roughness: 0.4 }),
 	asphalt: paint("#3c4348"),
 	blossom: paint("#eda3b1", { roughness: 1 }),
