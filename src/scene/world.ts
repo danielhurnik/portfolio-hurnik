@@ -352,7 +352,9 @@ export async function createWorld(options: WorldOptions) {
 	const trainX = new Smooth(TRAIN_X, reducedMotion ? 0.0001 : 0.6);
 	/** 0 is the guided camera, 1 is the visitor's own eyes. */
 	const eyes = new Smooth(0, reducedMotion ? 0.0001 : 0.5);
-	const guided = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+	const guided = { position: new THREE.Vector3(), direction: new THREE.Vector3() };
+	/** How far the head has to turn between the two, kept so that it never changes its mind on the way. */
+	let swing = 0;
 	const heat = LEVELS.map(() => new Smooth(0, 0.35));
 	const gaugeHeat = STOVE_X.map(() => new Smooth(0.16, 0.55));
 	const parallaxX = new Smooth(0, 0.5);
@@ -621,6 +623,8 @@ export async function createWorld(options: WorldOptions) {
 		for (const key of Object.keys(LABEL_ANCHORS) as Section[]) {
 			const element = labels[key];
 			if (!element) continue;
+			// They wait until the camera is nearly back from a walk.
+			element.style.visibility = eyes.value > 0.25 ? "hidden" : "";
 			projected.set(...LABEL_ANCHORS[key]);
 			projected.project(camera);
 			if (projected.z > 1) projected.multiplyScalar(-1);
@@ -750,12 +754,34 @@ export async function createWorld(options: WorldOptions) {
 		const e = eyes.to(playing ? 1 : 0, dt);
 		if (e > 0.0005) {
 			guided.position.copy(camera.position);
-			guided.quaternion.copy(camera.quaternion);
+			camera.getWorldDirection(guided.direction);
+			const yaw = Math.atan2(-guided.direction.x, -guided.direction.z);
+			const pitch = Math.asin(guided.direction.y);
 			player.see(camera);
-			camera.position.lerpVectors(guided.position, camera.position, e);
-			camera.quaternion.copy(guided.quaternion.slerp(camera.quaternion, e));
+			const own = camera.rotation;
+			const apart = own.y - yaw - (e > 0.97 ? 0 : swing);
+			swing = own.y - yaw - Math.round(apart / (Math.PI * 2)) * Math.PI * 2;
+			// The guided camera stands outside the painted walls, which can only be seen through while
+			// looking at the works. So the head turns first, and only then does the camera pull back.
+			const away = 1 - e;
+			const hurry = Math.min(1, Math.abs(swing) / (Math.PI / 2));
+			const turned = THREE.MathUtils.lerp(away, THREE.MathUtils.smoothstep(away, 0, 0.55), hurry);
+			const moved = THREE.MathUtils.lerp(away, Math.max(0, (away - 0.15) / 0.85) ** 1.6, hurry);
+			// From the ground it goes up over the train, from a platform or the lift straight out.
+			const out = player.area === "ground" ? { up: 12, front: 2 } : { up: 0, front: 10 };
+			const [start, half, end] = [(1 - moved) ** 2, 2 * moved * (1 - moved), moved ** 2];
+			const { x, y, z } = camera.position;
+			camera.position.set(
+				x * (start + half) + guided.position.x * end,
+				y * start + (y + out.up) * half + guided.position.y * end,
+				z * start + (z + out.front) * half + guided.position.z * end,
+			);
+			camera.rotation.set(THREE.MathUtils.lerp(own.x, pitch, turned), yaw + swing * (1 - turned), own.z * e, "YXZ");
+			surroundings.front.visible = e > 0.9 || Math.abs(swing * (1 - turned)) > 0.6;
+		} else {
+			swing = 0;
+			surroundings.front.visible = false;
 		}
-		surroundings.front.visible = e > 0.9;
 		player.arm.visible &&= e > 0.9;
 		camera.fov = FOV + ((width < height ? 82 : 64) * zoom - FOV) * e;
 		camera.near = e > 0.5 ? 0.12 : 1;
@@ -764,7 +790,7 @@ export async function createWorld(options: WorldOptions) {
 		camera.setViewOffset(width, height, sx * width, sy * height, width, height);
 		camera.updateMatrixWorld();
 		above.position.copy(camera.position);
-		surroundings.faceCamera(e > 0.5 ? player.look.yaw : azimuth);
+		surroundings.faceCamera(e > 0.0005 ? camera.rotation.y : azimuth);
 		const flicker = reducedMotion ? 1 : 0.86 + 0.14 * Math.sin(elapsed * 9) * Math.sin(elapsed * 5.3);
 		// The lights are set for the view from afar. Standing next to them, a fraction is plenty.
 		furnaceLight.intensity = power.furnace * flicker * (1 - 0.72 * e);
@@ -890,6 +916,8 @@ export async function createWorld(options: WorldOptions) {
 		setPlaying(value: boolean) {
 			if (value === playing) return;
 			playing = value;
+			// Turning all the way round takes a little longer.
+			if (!reducedMotion) eyes.time = 0.5 + 0.3 * Math.min(1, Math.abs(Math.sin(player.look.yaw / 2)));
 			player.marker.visible = false;
 			player.arm.visible = false;
 			player.setInput(0, 0, false);
