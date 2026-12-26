@@ -1,5 +1,5 @@
 /**
- * Upstream shows the reasons behind a match score in a tooltip, which a touch screen opens only after a long press.
+ * Upstream shows the reasons behind a match score in a tooltip. On a touch screen a quick tap ends before it opens.
  * Here a tap opens it and the next tap closes it. The tooltip listens for touches, so that is what it is sent.
  */
 const SCORE = /^\s*\d+\s*%\s*match\s*$/;

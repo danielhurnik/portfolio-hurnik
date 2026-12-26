@@ -1,0 +1,1 @@
+import{j as e}from"./next-cache-Q7mn5GSq.js";import{A as n}from"./sessionManager-B_4OPS9d.js";const l=/^([^:]+): HTTP 404 for \S+$/,a=r=>r.replace(l,"$1 returned 404 for this search.");function c({errors:r,onDismiss:o}){return r.length?e.jsx(e.Fragment,{children:r.map((s,t)=>e.jsx(n,{severity:"error",sx:{mb:1},onClose:()=>o(t),children:a(s)},t))}):null}export{c as E};

@@ -37,12 +37,12 @@ const DRAFTS: Draft[] = [
   // Frontend
   {
     board: "STARTUPJOBS", earlierOn: ["JOBSCZ"], title: "React developer", company: "Tramvaj 99", location: "Praha", workType: "Hybrid",
-    salary: "75 000 - 95 000 Kč / měsíc", posted: 2, stored: 2,
-    text: "Trip planner for a made-up city. React, TypeScript and CSS frontend.",
+    salary: "75 000 - 95 000 Kč / měsíc hrubého podle zkušeností", posted: 2, stored: 2,
+    text: "Frontend in React, TypeScript, CSS.",
   },
   {
     board: "COCUMA", title: "Senior React developer", company: "Papírový Drak Studio", location: "Praha", workType: "Hybrid",
-    salary: "100 000 - 130 000 Kč / měsíc", posted: 5, stored: 4,
+    salary: "od 110 000 Kč / měsíc", posted: 5, stored: 4,
     text: "A small product studio is looking for someone to lead the frontend of a drawing tool. React, TypeScript, CSS animations and a component library that five projects share. You will set the technical direction and help two junior colleagues grow.",
   },
   {

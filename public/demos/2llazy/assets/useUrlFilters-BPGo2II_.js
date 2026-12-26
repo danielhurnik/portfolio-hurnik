@@ -1,0 +1,1 @@
+import{p,S,a as o}from"./next-cache-Q7mn5GSq.js";function y({read:t,write:c}){const s=p(),e=S().toString(),[i,a]=o.useState(()=>t(new URLSearchParams(e))),[u,l]=o.useState(e);return e!==u&&(l(e),a(t(new URLSearchParams(e)))),[i,r=>{a(r);const n=c(r);window.history.replaceState(null,"",n.size>0?`${s}?${n.toString()}`:s)}]}export{y as u};

@@ -1,9 +1,8 @@
 import { startTransition, useEffect, useState, type ReactNode } from "react";
-import { Box, ButtonBase, Snackbar, SnackbarContent, ThemeProvider, Typography, createTheme } from "@mui/material";
+import { Box, ButtonBase, Snackbar, SnackbarContent, Typography } from "@mui/material";
 import { AppShell } from "@/components/AppShell";
 import { Providers } from "@/components/Providers";
-import { theme } from "@/theme/theme";
-import { fonts, ui } from "@/theme/tokens";
+import { linkSx, ui } from "@/theme/tokens";
 import DashboardLoading from "@/app/dashboard/loading";
 import FavouritesLoading from "@/app/favourites/loading";
 import InterviewsLoading from "@/app/interviews/loading";
@@ -30,11 +29,8 @@ const ROUTES: Record<string, Route> = {
 };
 
 const NOTICE_MS = 5000;
-const STRIP_LEFT = { xs: "60px", md: "220px" };
-
-const demoTheme = createTheme(theme, {
-  components: { MuiTooltip: { defaultProps: { enterDelay: 150, enterTouchDelay: 0, leaveTouchDelay: 100 } } },
-});
+/** The same width and margins as upstream's page. */
+const CONTENT_WIDTH = { width: "100%", maxWidth: 1240, mx: "auto", px: { xs: 2, md: 5 } } as const;
 
 function CurrentPage() {
   const { path, search, version } = usePlace();
@@ -64,23 +60,24 @@ function DemoStrip() {
       component="aside"
       aria-label="About this demo"
       sx={{
-        position: "fixed", left: STRIP_LEFT, right: 0, bottom: 0, zIndex: 1000,
-        display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2,
-        px: { xs: 2, sm: 3, md: 5 }, py: 0.75, bgcolor: ui.sidebar, borderTop: `1px solid ${ui.line}`,
+        position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 1000,
+        bgcolor: ui.raised, borderTop: `1px solid ${ui.line}`,
       }}
     >
-      <Typography sx={{ fontSize: "0.75rem", lineHeight: 1.4, color: ui.textMuted }}>
-        Demo: the postings, companies and user are invented, and no job board is contacted. Your changes stay in this tab.
-      </Typography>
-      <ButtonBase
-        onClick={() => {
-          window.location.hash = "#/";
-          window.location.reload();
-        }}
-        sx={{ flexShrink: 0, fontFamily: fonts.mono, fontSize: "0.75rem", color: ui.text, textDecoration: "underline", textUnderlineOffset: 3, py: 0.5 }}
-      >
-        Reset
-      </ButtonBase>
+      <Box sx={{ ...CONTENT_WIDTH, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, py: 1 }}>
+        <Typography sx={{ fontSize: "0.8125rem", lineHeight: "20px", color: ui.textMuted }}>
+          Demo: the postings, companies and user are invented, and no job board is contacted. Your changes stay in this tab.
+        </Typography>
+        <ButtonBase
+          onClick={() => {
+            window.location.hash = "#/";
+            window.location.reload();
+          }}
+          sx={{ ...linkSx, flexShrink: 0 }}
+        >
+          Reset
+        </ButtonBase>
+      </Box>
     </Box>
   );
 }
@@ -98,7 +95,7 @@ function Notice() {
     >
       <SnackbarContent
         message={notice?.text}
-        sx={{ bgcolor: ui.raised, color: ui.text, border: `1px solid ${ui.lineStrong}` }}
+        sx={{ bgcolor: ui.masthead, color: ui.accentInk }}
       />
     </Snackbar>
   );
@@ -107,13 +104,11 @@ function Notice() {
 export function App() {
   return (
     <Providers>
-      <ThemeProvider theme={demoTheme}>
-        <AppShell>
-          <CurrentPage />
-        </AppShell>
-        <DemoStrip />
-        <Notice />
-      </ThemeProvider>
+      <AppShell>
+        <CurrentPage />
+      </AppShell>
+      <DemoStrip />
+      <Notice />
     </Providers>
   );
 }

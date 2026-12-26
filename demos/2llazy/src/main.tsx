@@ -1,7 +1,9 @@
 import "./shims/buffer";
 import { createRoot } from "react-dom/client";
 import "@/app/globals.css";
+import "./fonts";
 import "./demo.css";
+import favicon from "@/app/favicon.ico";
 import { cssColorVariables } from "@/theme/tokens";
 import { App } from "./App";
 import { seedDatabase } from "./data/seed";
@@ -61,6 +63,8 @@ openReasonsOnTap();
 document.addEventListener("click", stopLinksToInventedPostings, true);
 document.addEventListener("auxclick", stopLinksToInventedPostings, true);
 for (const [name, value] of Object.entries(cssColorVariables)) document.documentElement.style.setProperty(name, String(value));
+
+document.querySelector<HTMLLinkElement>("link[rel=icon]")!.href = favicon;
 
 await seedDatabase();
 bringAlertsIntoView();

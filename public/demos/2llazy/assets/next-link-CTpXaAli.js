@@ -1,0 +1,1 @@
+import{j as a,V as f}from"./next-cache-Q7mn5GSq.js";function l({href:t="/",onClick:o,...s}){const u=r=>{o?.(r),!(r.defaultPrevented||r.button!==0||r.metaKey||r.ctrlKey||r.shiftKey)&&(r.preventDefault(),f.push(t))};return a.jsx("a",{...s,href:`#${t}`,onClick:u})}export{l as L};
