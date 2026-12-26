@@ -32,9 +32,9 @@ export const en = {
 			period: "May 2026 – Present",
 			meta: "Ostrava · Hybrid · Contract",
 			bullets: [
-				"Full-stack delivery on client products: C# and .NET back ends with Entity Framework, React and TypeScript on the front.",
-				"AI-assisted workflow: coding agents and LLM tooling used daily, from scaffolding through to review.",
-				"Ownership across the whole path to production: frontend, backend, data model and deployment.",
+				"Main product: Screentix (screentix.cz), a platform that runs screens in conferences, shops, restaurants and offices from one dashboard and updates them within seconds.",
+				"Screentix ran 40+ screens at Update Conference in Prague, a three-day event with more than 1,000 people.",
+				"Startup-style team: work across the C#/.NET back end with Entity Framework, React and TypeScript front end, data model and deployment, with coding agents used daily.",
 			],
 		},
 		{
@@ -109,9 +109,9 @@ export const cs = {
 			period: "Květen 2026 – Současnost",
 			meta: "Ostrava · Hybridně · Na smlouvu",
 			bullets: [
-				"Full-stack vývoj klientských produktů: backend v C# a .NET s Entity Framework, frontend v Reactu a TypeScriptu.",
-				"AI-asistovaný workflow: kódovací agenti a LLM nástroje v denním použití, od scaffoldingu po review.",
-				"Odpovědnost napříč celou cestou do produkce: frontend, backend, datový model i nasazení.",
+				"Hlavní produkt: Screentix (screentix.cz), platforma, která z jednoho místa řídí obrazovky na konferencích, v obchodech, restauracích a kancelářích a mění je během pár sekund.",
+				"Screentix řídil přes 40 obrazovek na třídenní Update Conference v Praze, kam přišlo více než 1000 lidí.",
+				"Tým funguje jako startup: práce na backendu v C#/.NET s Entity Framework, frontendu v Reactu a TypeScriptu, datovém modelu i nasazení, s kódovacími agenty v denním použití.",
 			],
 		},
 		{

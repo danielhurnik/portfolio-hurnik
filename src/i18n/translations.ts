@@ -30,11 +30,13 @@ export const translations = {
           meta: "Ostrava · Hybrid · Contract",
           period: "May 2026 – Present",
           skills: ["C#", ".NET", "Entity Framework", "React", "TypeScript", "SQL", "REST APIs", "AI Integration"],
-          advancements: ["Full-stack ownership", "AI-assisted delivery", "Cross-team collaboration"],
-          description: `- Full-stack development on client products: C# and .NET back ends with Entity Framework, React and TypeScript on the front
-- AI-assisted delivery: coding agents and LLM tooling as a standard part of the day-to-day workflow, from scaffolding to review
-- Working across the whole path to production: frontend, backend, data model and deployment
-- Hybrid role based in Ostrava, collaborating closely with the team on scope and technical direction`,
+          link: { label: "See Screentix", url: "https://www.screentix.cz/", preview: "/screentix-en.webp" },
+          advancements: ["A product live with customers", "Startup-style team", "Full-stack ownership"],
+          description: `- My main work is Screentix, a platform that runs the screens in conferences, shops, restaurants and offices from one dashboard
+- Pair a TV with a code, design a layout, schedule it to the minute and publish: every screen changes within seconds
+- It ran 40+ screens at Update Conference in Prague, a three-day event with more than 1,000 people
+- We work like a startup: I move between the .NET back end, the React front end, the data model and deployment, and have a say in scope and technical direction
+- Coding agents are part of my everyday work, from the first draft to review`,
         },
         {
           title: "Freelance Full-Stack Developer",
@@ -276,11 +278,13 @@ export const translations = {
           meta: "Ostrava · Hybridně · Na smlouvu",
           period: "Květen 2026 – Současnost",
           skills: ["C#", ".NET", "Entity Framework", "React", "TypeScript", "SQL", "REST APIs", "AI Integrace"],
-          advancements: ["Full-stack odpovědnost", "AI-asistovaný vývoj", "Spolupráce napříč týmy"],
-          description: `- Full-stack vývoj klientských produktů: backend v C# a .NET s Entity Framework, frontend v Reactu a TypeScriptu
-- AI-asistovaný vývoj: kódovací agenti a LLM nástroje jako běžná součást denního workflow, od scaffoldingu po review
-- Práce napříč celou cestou do produkce: frontend, backend, datový model i nasazení
-- Hybridní pozice v Ostravě, úzká spolupráce s týmem na rozsahu a technickém směřování`,
+          link: { label: "Prohlédnout Screentix", url: "https://www.screentix.cz/", preview: "/screentix-cs.webp" },
+          advancements: ["Produkt v ostrém provozu", "Tým jako ve startupu", "Full-stack odpovědnost"],
+          description: `- Hlavně pracuji na Screentixu, platformě, která z jednoho místa řídí obrazovky na konferencích, v obchodech, restauracích a kancelářích
+- Televizi spárujete kódem, připravíte layout, naplánujete ho na minutu přesně a po publikování se obrazovky změní během pár sekund
+- Screentix řídil přes 40 obrazovek na třídenní Update Conference v Praze, kam přišlo více než 1000 lidí
+- Fungujeme jako startup: pohybuji se mezi backendem v .NET, frontendem v Reactu, datovým modelem i nasazením a mluvím do rozsahu a technického směru
+- Kódovací agenty používám každý den, od prvního návrhu po review`,
         },
         {
           title: "Freelance Full-Stack Developer",

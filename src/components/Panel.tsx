@@ -22,6 +22,12 @@ function Job({ t, index }: { t: Copy["experience"]; index: number }) {
 			<h2 tabIndex={-1}>{job.title}</h2>
 			<p className="lead">{job.company}</p>
 			<p className="quiet">{job.meta}</p>
+			{"link" in job && (
+				<a className="try" href={job.link.url} target="_blank" rel="noopener">
+					<img src={job.link.preview} alt="" width={1280} height={800} decoding="async" />
+					<span className="button">{job.link.label}<ArrowUpRight size={18} /></span>
+				</a>
+			)}
 			<ul>
 				{job.description.split("\n").map((line) => <li key={line}>{line.slice(2)}</li>)}
 			</ul>
