@@ -102,7 +102,7 @@ export const translations = {
         newTab: "Open in a new tab",
         close: "Close the demo",
         loading: "Loading the demo",
-        /** In the same order as `items`. The portfolio itself needs none. */
+        /** In the same order as `items`. Null while a project has no demo. */
         guides: [
           {
             steps: [
@@ -111,6 +111,23 @@ export const translations = {
               "Open Trace to see how long each step and model call took",
             ],
             note: "A recording of a real run on my own computer.",
+          },
+          {
+            steps: [
+              "Tap Continue with Google, then join the board games and say hello in the chat",
+              "Hold the map to drop a pin, then wait for someone to join",
+              "Switch to a quiet night and see what the app offers",
+            ],
+            note: "Made-up people and no server. The map is a sketch; the phone app has a real one.",
+          },
+          null,
+          {
+            steps: [
+              "Follow the green button: hit the paywall, get a key, buy a report",
+              "Set a $0.50 limit, then try to read the $1.50 benchmark",
+              "Ask about hydrogen compressors and watch the publisher's side",
+            ],
+            note: "The project's real rules, with a made-up knowledge base and no real money.",
           },
         ],
       },
@@ -331,7 +348,7 @@ export const translations = {
         newTab: "Otevřít v nové záložce",
         close: "Zavřít demo",
         loading: "Demo se načítá",
-        /** In the same order as `items`. The portfolio itself needs none. */
+        /** In the same order as `items`. Null while a project has no demo. */
         guides: [
           {
             steps: [
@@ -340,6 +357,23 @@ export const translations = {
               "V záložce Trace uvidíte, jak dlouho trval každý krok",
             ],
             note: "Záznam skutečného běhu na mém počítači.",
+          },
+          {
+            steps: [
+              "Klepněte na Continue with Google, přidejte se k deskovým hrám a napište do chatu",
+              "Podržte místo na mapě, založte setkání a počkejte na hosta",
+              "Přepněte na klidnou noc a podívejte se, co aplikace nabídne",
+            ],
+            note: "Lidé jsou vymyšlení a server tu není. Mapa je jen náčrt, v telefonu je skutečná.",
+          },
+          null,
+          {
+            steps: [
+              "Jděte za zeleným tlačítkem: narazte na paywall, získejte klíč a kupte dokument",
+              "Nastavte limit 0,50 $ a zkuste otevřít zprávu za 1,50 $",
+              "Zeptejte se anglicky na vodíkové kompresory a sledujte stranu vydavatele",
+            ],
+            note: "Skutečná pravidla projektu, vymyšlená znalostní báze a žádné skutečné peníze.",
           },
         ],
       },

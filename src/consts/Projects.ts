@@ -34,6 +34,7 @@ export const PROJECTS: ProjectMeta[] = [
 	},
 	{
 		skills: ["React Native", "Expo", "TypeScript", "Supabase", "PostGIS", "TanStack Query"],
+		demo: hosted("thirdspace", "#fffbf5"),
 		status: "wip",
 	},
 	{
@@ -44,6 +45,7 @@ export const PROJECTS: ProjectMeta[] = [
 	{
 		skills: ["TypeScript", "Node.js", "MCP", "SQLite"],
 		github: repo("paid-mcp-gate"),
+		demo: hosted("paid-mcp-gate"),
 		status: "prototype",
 	},
 	{
