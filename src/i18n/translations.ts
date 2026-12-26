@@ -48,7 +48,7 @@ export const translations = {
           description: `- Main clients so far: Daddy's Garage and SVX, alongside my main job
 - Daddy's Garage, in progress: a complete redesign for a seller of premium and sports cars, with a blog and an admin where the client manages cars, articles and texts
 - It runs on React, Express and PostgreSQL, sends pages with their data straight from the server, and brings over 65 articles from the old WordPress site
-- SVX: work on the company's administration system
+- SVX: contract work on the company's administration system. They handed me issues, and I solved them in their existing code
 - I take a project from the first conversation and estimate through to deployment and handover`,
         },
         {
@@ -313,7 +313,7 @@ export const translations = {
           description: `- Hlavní klienti jsou zatím Daddy's Garage a SVX, vedle mé hlavní práce
 - Daddy's Garage, ve vývoji: kompletní redesign webu pro prodejce prémiových a sportovních aut, s blogem a administrací, kde si klient spravuje auta, články i texty
 - Běží na Reactu, Expressu a PostgreSQL, stránky posílá ze serveru rovnou s daty a převádí 65 článků ze starého WordPressu
-- SVX: práce na administračním systému firmy
+- SVX: kontraktní práce na administračním systému firmy. Dostával jsem konkrétní úkoly a řešil je v jejich stávajícím kódu
 - Projekt vedu od prvního rozhovoru a odhadu až po nasazení a předání`,
         },
         {

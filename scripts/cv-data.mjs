@@ -44,7 +44,7 @@ export const en = {
 			meta: "Remote · Project-based",
 			bullets: [
 				"Daddy's Garage (in progress): a complete redesign for a seller of premium and sports cars, with a blog and an admin for the client. React, Express, Prisma, PostgreSQL.",
-				"SVX: work on the company's administration system.",
+				"SVX: contract work on the company's administration system, solving issues in their existing code.",
 				"Full delivery ownership: scoping, build, deployment and handover.",
 			],
 		},
@@ -121,7 +121,7 @@ export const cs = {
 			meta: "Na dálku · Projektově",
 			bullets: [
 				"Daddy's Garage (ve vývoji): kompletní redesign webu pro prodejce prémiových a sportovních aut, s blogem a administrací pro klienta. React, Express, Prisma, PostgreSQL.",
-				"SVX: práce na administračním systému firmy.",
+				"SVX: kontraktní práce na administračním systému firmy, řešení konkrétních úkolů v jejich stávajícím kódu.",
 				"Kompletní odpovědnost za dodávku: scoping, vývoj, nasazení a předání.",
 			],
 		},
