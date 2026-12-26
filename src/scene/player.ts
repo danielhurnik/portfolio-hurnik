@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { type Egg, SPOT } from "./life";
+import { FURNITURE } from "./decor";
 import { PANEL } from "./floors";
 import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LANDING, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { POST_COLLIDERS } from "./signposts";
@@ -182,7 +183,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 	const liftReady = (floor: number) => liftFloor === floor && Math.abs(lift.value - floorHeight(floor)) < 0.06;
 	const groundHeight = (x: number, z: number) => STEPS.reduce((h, step) => (inBox(x, z, step) ? Math.max(h, step[4]) : h), 0.08);
 	const colleagues: Record<number, Round[]> = {
-		0: [[-1.9, 3.2, 0.3]], 1: [[-1.75, 3.65, 0.3]], 2: [[-2.75, 3.5, 0.3], [-1.85, 3.7, 0.3], [DUCK[0], DUCK[1], 0.3]], 3: [[-2.2, 3.6, 0.3], [2.7, 3.7, 0.3]],
+		0: [[-1.9, 3.2, 0.3]], 1: [], 2: [[-2.75, 3.5, 0.3], [-1.85, 3.7, 0.3], [DUCK[0], DUCK[1], 0.3]], 3: [[-1.2, 3.05, 0.3], [3.3, 4.7, 0.3]],
 	};
 	const leap = (to: V3, next: Area) => {
 		hop = { t: 0, from: [at.x, y, at.z], to, area: next };
@@ -254,7 +255,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 				);
 			};
 			if (area === "lift" && next.z < CAGE_BACK) next.z = Math.min(CAGE_BACK, Math.max(next.z, at.z) + dt * 1.6);
-			if (floor !== GROUND) pushOut(next, [[-1.05, 0.3, 2.4, 4.25]], [[SPOT[0], SPOT[1], 0.3], [3.5, 3.5, 0.2], [-3.5, 3.5, 0.2], ...colleagues[floor]]);
+			if (floor !== GROUND) pushOut(next, [[-1.05, 0.3, 2.4, 4.25], ...FURNITURE[floor]], [[SPOT[0], SPOT[1], 0.4], [3.5, 3.5, 0.2], [-3.5, 3.5, 0.2], ...colleagues[floor]]);
 			if (free(next.x, at.z)) at.x = next.x;
 			else speed.x = 0;
 			if (free(at.x, next.z)) at.z = next.z;
