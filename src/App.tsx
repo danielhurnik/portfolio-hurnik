@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Download, Footprints, Github, Mail, Moon, Sun } from "lucide-react";
 import { translations } from "./i18n/translations";
 import { CONTACT, SOCIAL } from "./consts/Profile";
+import { PROJECTS } from "./consts/Projects";
 import type { Egg } from "./scene/life";
 import type { Action } from "./scene/player";
 import type { Insets, Section, World } from "./scene/world";
@@ -16,6 +17,8 @@ type Toast = { egg: Egg } | { talk: number } | "cv" | "complete";
 /** Every stop of the tour and every easter egg can be discovered on foot. */
 const TOTAL = TOUR.length - 1 + EGG_COUNT;
 const SIGN_NAMES = { en: translations.en.sections, cs: translations.cs.sections };
+/** The first stop of every section. */
+const REHEARSED = SECTIONS.map((section) => TOUR.findIndex((stop) => stop?.section === section));
 const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
 export default function App() {
@@ -28,6 +31,7 @@ export default function App() {
 	const [found, setFound] = useState<Egg[]>([]);
 	const [toast, setToast] = useState<Toast | null>(null);
 	const [failed, setFailed] = useState(false);
+	const [waited, setWaited] = useState(false);
 	const [playing, setPlaying] = useState(false);
 	const [action, setAction] = useState<Action | null>(null);
 	const [visited, setVisited] = useState<string[]>([]);
@@ -42,6 +46,20 @@ export default function App() {
 	const panel = useRef<HTMLElement>(null);
 	const hero = useRef<HTMLDivElement>(null);
 	const dock = useRef<HTMLElement>(null);
+	const loader = useRef<HTMLDivElement>(null);
+
+	// Nobody waits longer than this for the 3D scene. It appears behind the text once it is ready.
+	useEffect(() => {
+		const timer = setTimeout(() => setWaited(true), 8000);
+		return () => clearTimeout(timer);
+	}, []);
+
+	// Pictures wait in the cache, so none of them arrives while the camera is moving.
+	useEffect(() => {
+		if (!ready) return;
+		const jobs = translations[language].experience.positions.flatMap((job) => ("link" in job ? [job.link.preview] : []));
+		for (const src of [...jobs, ...PROJECTS.flatMap(({ demo }) => (demo ? [demo.preview] : []))]) new Image().src = src;
+	}, [ready, language]);
 
 	useEffect(() => {
 		root.lang = language;
@@ -176,9 +194,23 @@ export default function App() {
 				onTalk={(talk) => setToast({ talk })}
 				onCv={takeCv}
 				onEscape={leave}
+				onProgress={(done) => loader.current?.style.setProperty("--done", String(done))}
 				onReady={() => setReady(true)}
 				onFail={() => setFailed(true)}
 			/>
+
+			<div className="loader" ref={loader} role="status" data-open={ready || failed || waited}>
+				<p className="big-name">{home.name}</p>
+				<div className="gauge" />
+				<p>{home.loading}</p>
+			</div>
+
+			{/* The first panel a browser draws holds up the 3D scene, so one of each kind is drawn while nobody can tell. */}
+			{!(ready || failed || waited) && (
+				<div className="rehearsal" aria-hidden="true" inert>
+					{REHEARSED.map((at) => <Panel key={at} t={t} position={at} ref={null} />)}
+				</div>
+			)}
 
 			<header className="bar">
 				<a className="name" href="#" aria-label={`${home.name}, ${tour.overview}`}>{home.name}</a>

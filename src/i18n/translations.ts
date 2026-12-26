@@ -17,6 +17,7 @@ export const translations = {
       github: "GitHub",
       resumeUrl: "/resume-en.pdf",
       resumeLabel: "Download CV",
+      loading: "Firing up the furnace",
     },
     experience: {
       sectionLabel: "Work Experience",
@@ -282,6 +283,7 @@ export const translations = {
       github: "GitHub",
       resumeUrl: "/resume-cs.pdf",
       resumeLabel: "Stáhnout životopis",
+      loading: "Roztápíme vysokou pec",
     },
     experience: {
       sectionLabel: "Pracovní zkušenosti",

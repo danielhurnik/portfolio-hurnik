@@ -56,6 +56,8 @@ interface WorldOptions {
 	/** What the signposts say. */
 	names: Record<SignLanguage, SignNames>;
 	reducedMotion: boolean;
+	/** How much of the preparation is done, from 0 to 1. */
+	onProgress: (done: number) => void;
 }
 
 interface View {
@@ -202,7 +204,11 @@ export async function createWorld(options: WorldOptions) {
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 1400);
 
+	const { onProgress } = options;
+	onProgress(0.15);
 	const pictures = Promise.all([options.night ? nightUrl : dayUrl, treesUrl, grassUrl, yardUrl].map(loadPicture));
+	// The other half of the day can be missing: the switch then keeps the sky as it is.
+	const otherPicture = loadPicture(options.night ? dayUrl : nightUrl).catch(() => null);
 
 	// Models
 	const materials = createMaterials();
@@ -220,7 +226,9 @@ export async function createWorld(options: WorldOptions) {
 	const signposts = createSignposts(materials, options.names);
 	signposts.setLanguage(options.language);
 	await breathe();
+	onProgress(0.35);
 	const [panorama, trees, grass, yard] = await pictures;
+	onProgress(0.45);
 	const surroundings = buildSurroundings(materials, { trees, grass, yard });
 	scene.add(furnace.group, stoves.group, headframe.group, train.group, surroundings.group, buildDetails(materials), life.group, player.marker, signposts.group, camera);
 	camera.add(player.arm);
@@ -617,12 +625,14 @@ export async function createWorld(options: WorldOptions) {
 	let elapsed = 0;
 	let slow = 0;
 	let shadowTurn = false;
+	/** While the page is still covered, frames are drawn but time stands still. */
+	let warming: { since: number; steady: number; done: () => void } | null = null;
 	const step = (now: number) => {
 		if (!running) return;
 		frame = requestAnimationFrame(step);
 		const raw = (now - last) / 1000;
 		last = now;
-		const dt = Math.min(raw, 0.05);
+		const dt = warming ? 0 : Math.min(raw, 0.05);
 		if (!reducedMotion) elapsed += dt;
 
 		// Trade resolution for smoothness when the device can't keep up.
@@ -747,6 +757,14 @@ export async function createWorld(options: WorldOptions) {
 		renderer.shadowMap.needsUpdate = shadowTurn;
 		if (composer) composer.render(dt);
 		else renderer.render(scene, camera);
+
+		if (warming) {
+			warming.steady = raw < 0.025 ? warming.steady + 1 : 0;
+			if (warming.steady >= 10 || now - warming.since > 1200) {
+				warming.done();
+				warming = null;
+			}
+		}
 	};
 	const start = () => {
 		last = performance.now();
@@ -764,7 +782,9 @@ export async function createWorld(options: WorldOptions) {
 	camera.lookAt(0, 10, 0);
 	camera.updateProjectionMatrix();
 	renderer.setRenderTarget(composer?.readBuffer ?? null);
+	onProgress(0.5);
 	await renderer.compileAsync(scene, camera);
+	onProgress(0.7);
 	if (bloom) {
 		const passes = new THREE.Scene();
 		const quad = new THREE.PlaneGeometry(2, 2);
@@ -776,14 +796,20 @@ export async function createWorld(options: WorldOptions) {
 	}
 	renderer.setRenderTarget(null);
 
-	// Upload the models one at a time. The canvas is still hidden at this point.
+	// Upload the models one at a time, including those that only show up later, such as everything
+	// around the meadow that is seen on foot. The canvas is still hidden at this point.
+	const hidden: THREE.Object3D[] = [];
+	scene.traverse((object) => {
+		if (!object.visible) hidden.push(object);
+	});
+	for (const object of hidden) object.visible = true;
 	const solids: THREE.Mesh[] = [];
 	scene.traverse((object) => {
 		if (object instanceof THREE.Mesh && object.layers.test(camera.layers)) solids.push(object);
 	});
 	for (const mesh of solids) mesh.visible = false;
 	let sliceStart = performance.now();
-	for (const mesh of solids) {
+	for (const [i, mesh] of solids.entries()) {
 		mesh.visible = true;
 		const culled = mesh.frustumCulled;
 		mesh.frustumCulled = false;
@@ -792,11 +818,19 @@ export async function createWorld(options: WorldOptions) {
 		mesh.frustumCulled = culled;
 		mesh.visible = false;
 		if (performance.now() - sliceStart > 8) {
+			onProgress(0.7 + (0.22 * i) / solids.length);
 			await breathe();
 			sliceStart = performance.now();
 		}
 	}
 	for (const mesh of solids) mesh.visible = true;
+	for (const object of hidden) object.visible = false;
+	const other = await otherPicture;
+	if (other) {
+		renderer.initTexture(preparePanorama(other));
+		sky.uniforms[options.night ? "day" : "night"].value = other;
+	}
+	onProgress(0.95);
 	renderer.setRenderTarget(null);
 	composer?.render(0);
 	await breathe();
@@ -804,16 +838,15 @@ export async function createWorld(options: WorldOptions) {
 	renderer.shadowMap.autoUpdate = false;
 
 	document.addEventListener("visibilitychange", onVisibility);
-	start();
-
-	// The other half of the day is only needed once someone switches to it.
-	const [seen, other, url] = options.night ? [sky.uniforms.night, sky.uniforms.day, dayUrl] : [sky.uniforms.day, sky.uniforms.night, nightUrl];
-	seen.value = panorama;
-	void loadPicture(url).then((texture) => {
-		if (!running) return texture.dispose();
-		renderer.initTexture(preparePanorama(texture));
-		other.value = texture;
-	});
+	// The first real frames are the slowest ones, so they are drawn before anyone looks.
+	if (!document.hidden) {
+		const steady = new Promise<void>((done) => {
+			warming = { since: performance.now(), steady: 0, done };
+		});
+		start();
+		await steady;
+	}
+	onProgress(1);
 
 	return {
 		setStop(next: Stop) {
