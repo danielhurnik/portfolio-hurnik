@@ -662,7 +662,7 @@ export async function createWorld(options: WorldOptions) {
 		});
 		const onFoot = playing && !stop;
 		if (onFoot) updateGaze(dt);
-		if (playing) player.update(dt, k);
+		if (playing) player.update(dt, life.ufoHovers());
 		const lift = life.update(elapsed, reducedMotion ? 0.05 : dt, stop, k, playing ? player : null);
 		furnace.setLift(playing ? player.lift : lift);
 		furnace.liftMat.color.set("#ffd58a").multiplyScalar(0.9 + k * 0.5);

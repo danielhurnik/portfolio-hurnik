@@ -13,6 +13,18 @@ const DESK: [number, number] = [-0.35, 3.45];
 const DESK_TURN = 1.12;
 export const SPOT: [number, number] = [DESK[0] + Math.sin(DESK_TURN) * 1.15, DESK[1] + Math.cos(DESK_TURN) * 1.15 - 0.2];
 
+/**
+ * The way of the visitors: x, y, z and size. The sky is painted on the walls of the yard, so
+ * they stay in front of those and look far away by being small. The last stop is where they hover.
+ */
+const UFO_ROUTE: [number, number, number, number][] = [[37, 19, -18.5, 0.05], [-17, 27, -19, 0.2], [32, 21, -18.5, 0.42], [24, 29, -9, 1]];
+/** Where they vanish to when they leave. */
+const UFO_AWAY = [-8, 38, -19, 0.03];
+const DART = 0.95;
+const PAUSE = 0.35;
+const ARRIVAL = (UFO_ROUTE.length - 1) * (DART + PAUSE) - PAUSE;
+const DEPARTURE = 1.4;
+
 /** A worker with moving arms and legs. Faces +z. */
 function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Material, backpack?: THREE.Material) {
 	const group = new THREE.Group();
@@ -308,6 +320,21 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	for (let i = 0; i < 10; i++) beads.put(i % 2 ? m.signalGreen : m.signal, new THREE.SphereGeometry(0.2, 8, 6), [Math.cos((i / 10) * 6.283) * 2.3, -0.16, Math.sin((i / 10) * 6.283) * 2.3]);
 	const ring = beads.build(false);
 	ufo.add(ring);
+	// Its light, which is all there is to see while it is still far away.
+	const halo = document.createElement("canvas");
+	halo.width = halo.height = 64;
+	const brush = halo.getContext("2d");
+	if (brush) {
+		const light = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
+		light.addColorStop(0, "rgba(255,255,255,1)");
+		light.addColorStop(0.16, "rgba(150,255,214,0.5)");
+		light.addColorStop(0.45, "rgba(110,255,200,0.12)");
+		light.addColorStop(1, "rgba(90,255,190,0)");
+		brush.fillStyle = light;
+		brush.fillRect(0, 0, 64, 64);
+	}
+	const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(halo), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+	ufo.add(glow);
 	group.add(ufo);
 	group.add(kit.build());
 
@@ -318,6 +345,52 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	const height = new Smooth(LEVELS[3], 0.55 * calm);
 	const since: Record<Egg, number> = { cat: 99, duck: 99, permon: 99, whistle: 99, ufo: 99 };
 	let goal = LEVELS[3];
+	/** The visitors: how long until they come, since they set out, and since they turned to leave. */
+	const ufoTrip = { wait: 1.5, flown: 0, left: -1, here: false };
+	const moveUfo = (elapsed: number, dt: number, dark: boolean) => {
+		const trip = ufoTrip;
+		if (!trip.here) {
+			trip.wait = dark && since.ufo > 9 ? trip.wait - dt : Math.max(trip.wait, 0.6);
+			if (trip.wait <= 0) Object.assign(trip, { flown: calm < 1 ? ARRIVAL + 9 : 0, left: -1, here: true });
+		} else {
+			trip.flown += calm < 1 ? 0 : dt;
+			// They leave at dawn, and in a hurry when spotted.
+			if (trip.left < 0 && (!dark || since.ufo < 9)) trip.left = 0;
+			if (trip.left >= 0) trip.left += dt;
+			if (trip.left > (calm < 1 ? 0 : DEPARTURE)) Object.assign(trip, { wait: 0.6, here: false });
+		}
+		ufo.visible = trip.here;
+		if (!trip.here) return;
+
+		// One dart after another, with a dead stop in between.
+		const leg = Math.min(UFO_ROUTE.length - 2, Math.floor(trip.flown / (DART + PAUSE)));
+		const p = Math.min(1, trip.flown / DART - (leg * (DART + PAUSE)) / DART);
+		const eased = p * p * p * (p * (p * 6 - 15) + 10);
+		const gone = Math.min(1, Math.max(0, trip.left / DEPARTURE));
+		const away = gone ** 3;
+		const [x, y, z, size] = UFO_ROUTE[leg].map((from, i) => {
+			const at = from + (UFO_ROUTE[leg + 1][i] - from) * eased;
+			// It shrinks faster than it moves, so it shoots into the distance.
+			return at + (UFO_AWAY[i] - at) * (i === 3 ? gone ** 0.8 : away);
+		});
+		// It leans into each dart, leans back to brake, and rocks for a moment once it has arrived.
+		const lean = -Math.sign(UFO_ROUTE[leg + 1][0] - UFO_ROUTE[leg][0]) * Math.sin(p * Math.PI * 2) * 0.6 + Math.min(1, away * 8) * 0.45;
+		const settled = Math.max(0, trip.flown - ARRIVAL);
+		const rock = Math.sin(settled * 6.5) * Math.exp(-settled * 2.2);
+		const drift = Math.min(1, settled / 3);
+		const sway = 1 - away;
+		ufo.position.set(x + Math.sin(settled * 0.21) * 6 * sway, y + (Math.sin(settled * 0.9) * 0.8 * drift - rock * 1.1) * sway, z);
+		ufo.rotation.set(Math.sin(elapsed * 0.6) * 0.09, 0, lean + rock * 0.22 + (0.12 + Math.sin(elapsed * 0.47) * 0.1) * drift);
+		ring.rotation.y = elapsed * 1.4 + trip.flown * 2;
+		// The further away, the stronger the light. It is drawn out while the UFO darts.
+		const far = 1 - size;
+		const speed = Math.max(settled > 0 ? 0 : (p * (1 - p) * 4) ** 2, Math.min(1, away * 4));
+		ufo.scale.setScalar(size);
+		glow.material.opacity = Math.min(1, far * 1.3 + speed * 0.4);
+		glow.visible = glow.material.opacity > 0.01;
+		const width = (1.6 + size * 7) / size;
+		glow.scale.set(width * (1 + speed * 1.8), width * (1 - speed * 0.45), 1);
+	};
 
 	return {
 		group,
@@ -412,14 +485,11 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 				puff.scale.setScalar(Math.max(0.01, (0.4 + t * 1.5) * (1 - (t / 1.5) ** 3)));
 			});
 
-			// The visitors only come at night, and leave in a hurry when spotted.
-			const flee = since.ufo < 9 ? Math.min(since.ufo, 2.2) ** 3 : 0;
-			ufo.visible = night > 0.6 && flee < 8;
-			ufo.position.set(24 + Math.sin(elapsed * 0.21) * 6 + flee * 6, 29 + Math.sin(elapsed * 0.9) * 0.8 + flee * 4, -9);
-			ufo.rotation.set(Math.sin(elapsed * 0.6) * 0.09, 0, 0.12 + Math.sin(elapsed * 0.47) * 0.1);
-			ring.rotation.y = elapsed * 1.4;
+			moveUfo(elapsed, dt, night > 0.6);
 			return y;
 		},
 		ufo,
+		/** Whether the visitors have arrived and can be waved at. */
+		ufoHovers: () => ufoTrip.here && ufoTrip.left < 0 && ufoTrip.flown > ARRIVAL,
 	};
 }

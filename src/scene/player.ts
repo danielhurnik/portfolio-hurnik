@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { type Egg, SPOT } from "./life";
-import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
+import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LANDING, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { POST_COLLIDERS } from "./signposts";
 import type { Section, Stop } from "./world";
 
@@ -35,6 +35,7 @@ type Round = [x: number, z: number, radius: number];
 
 const trainEnds = [TRAIN_X + WAGON_X[WAGON_X.length - 1] - 2.7, TRAIN_X + 9.3];
 /** What can't be walked through on the ground. */
+const LANDING_FOOT = LANDING.front + LANDING.tread * LANDING.steps;
 const BOXES: Box[] = [
 	[0.15, 1.85, 2.2, 5.2], [-8.6, -6.1, 3.3, 5.1], [31.4, 36.8, 5, 6.4],
 	[-15.4, -12.7, 0.9, 3.1], [7.6, 24, -1.9, 2.5], [-36.2, -29.8, -3.2, 3.2],
@@ -44,6 +45,8 @@ const BOXES: Box[] = [
 	[-36.4, -34.4, 5, 7.1], [trainEnds[0], trainEnds[1], 11.2, 13.8],
 	[KIOSK[0] - 1.6, KIOSK[0] + 1.6, KIOSK[1] - 1.3, KIOSK[1] + 1.1],
 	[PHONE[0] - 0.6, PHONE[0] + 0.6, PHONE[1] - 0.6, PHONE[1] + 0.6],
+	// The handrails of the lift.
+	[LANDING.right - 0.1, LANDING.right, LANDING.edge, LANDING_FOOT], [LANDING.left, LANDING.left + 0.1, LANDING.front, LANDING_FOOT],
 	[-9.1, -6.9, 19.5, 20.3], [4.9, 7.1, 19.5, 20.3],
 ];
 const ROUNDS: Round[] = [
@@ -59,7 +62,13 @@ const ROUNDS: Round[] = [
 ];
 /** Low steps the visitor walks up onto, with their height. */
 const STEPS: [...Box, number][] = [
-	[-5.25, 5.25, -5.25, 5.25, 0.7], [7, 24.6, -2.7, 2.7, 0.6], [HEADFRAME_X - 3.2, HEADFRAME_X + 3.2, -3.2, 3.2, 0.4],
+	[-5.25, LANDING.left, -5.25, 5.25, 0.7], [LANDING.left, 5.25, -5.25, LANDING.back, 0.7],
+	[LANDING.left, LANDING.right, LANDING.back, LANDING.front, LANDING.height],
+	...Array.from({ length: LANDING.steps }, (_, i): [...Box, number] => {
+		const z = LANDING.front + LANDING.tread * i;
+		return [LANDING.left, LANDING.right, z, z + LANDING.tread, LANDING.height * (1 - (i + 1) / (LANDING.steps + 1))];
+	}),
+	[7, 24.6, -2.7, 2.7, 0.6], [HEADFRAME_X - 3.2, HEADFRAME_X + 3.2, -3.2, 3.2, 0.4],
 	[24.5, 29.5, 10.2, 14.8, 0.38], [BOX.left, BOX.right, 10.4, 14.6, 0.18],
 ];
 
@@ -255,7 +264,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 		} else y = area === "lift" ? floorY : y + (floorY - y) * Math.min(1, dt * 16);
 	};
 
-	const findAction = (night: number): { act: Action; at: V3 } | null => {
+	const findAction = (visitors: boolean): { act: Action; at: V3 } | null => {
 		if (hop || area === "trolley") return null;
 		const options: { act: Action; at: V3; score: number }[] = [];
 		const offer = (act: Action, point: V3, reach: number, penalty = 0) => {
@@ -288,7 +297,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			if (level === 2) offer({ kind: "egg", egg: "duck" }, [DUCK[0], LEVELS[2] + 1.9, DUCK[1]], 2.2);
 			if (level === 0) {
 				if (ride === 1) offer({ kind: "trolley", up: false }, [-4.6, LEVELS[0] + 2.2, 0.65], 2.4);
-				if (night > 0.6) options.push({ act: { kind: "egg", egg: "ufo" }, at: [24, 32.5, -9], score: 9 });
+				if (visitors) options.push({ act: { kind: "egg", egg: "ufo" }, at: [24, 32.5, -9], score: 9 });
 			}
 		}
 		return options.sort((a, b) => a.score - b.score)[0] ?? null;
@@ -444,7 +453,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			errand = place;
 			lookAt(...place.at, place, (typeof area === "number" ? LEVELS[area] + 0.13 : groundHeight(place.x, place.z)) + EYES);
 		},
-		update(dt: number, night: number) {
+		update(dt: number, visitors: boolean) {
 			clock += dt;
 			if (petting > 0 && petting <= dt) level();
 			petting = Math.max(0, petting - dt);
@@ -496,7 +505,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			// Longer and quicker steps the faster she goes, so her paws keep up with the ground.
 			cat.reach += (Math.min(1, cat.pace / 7) * 0.45 + (cat.pace > 0.3 ? 0.35 : 0) - cat.reach) * Math.min(1, dt * 10);
 			cat.stride += Math.min(26, (cat.pace * Math.PI) / (0.94 * Math.sin(Math.max(0.35, cat.reach)))) * dt;
-			action = errand ? null : findAction(night);
+			action = errand ? null : findAction(visitors);
 			marker.visible = action !== null;
 			if (action) {
 				marker.position.set(action.at[0], action.at[1] + Math.sin(clock * 4) * 0.06, action.at[2]);
