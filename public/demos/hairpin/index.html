@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Hairpin demo</title>
+<link rel="icon" href="./favicon.png">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; overflow: hidden; background: #0b0c0f; color: #9aa3b4;
+    font: 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  #bar { display: flex; align-items: center; gap: 4px; padding: 2px 6px 2px 16px; background: #14161b; border-bottom: 1px solid #282d37; }
+  #bar p { flex: 1; margin: 0; font-size: 12px; line-height: 1.35; }
+  #bar button, #about button {
+    min-height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: #f2b33d; font: inherit; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: #232730; }
+  button:focus-visible { outline: 2px solid #f2b33d; outline-offset: -2px; }
+  main { position: relative; flex: 1; min-height: 0; }
+  #root { display: flex; height: 100%; max-width: 480px; margin: 0 auto; }
+  /* Browsers clip the bottom of the tab labels where phones do not. */
+  #root [role="tab"] > :last-child { overflow: visible; }
+  #about {
+    position: absolute; z-index: 10; top: 0; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: 100%; max-width: 480px;
+    max-height: 100%; overflow: auto; padding: 14px 16px 10px; background: #1b1e25; border: 1px solid #3a4150; border-top: 0;
+    border-radius: 0 0 10px 10px;
+  }
+  #about[hidden] { display: none; }
+  #about p { margin: 0 0 10px; }
+  #about b { color: #e9ecf3; }
+  #about button { display: block; margin: 0 0 0 auto; }
+  @media (min-width: 481px) { #root { border: solid #282d37; border-width: 0 1px; box-sizing: border-box; } }
+</style>
+</head>
+<body>
+<div id="bar">
+  <p>Demo. The server's rules run in this page, ported to TypeScript.</p>
+  <button id="about-toggle" type="button" aria-expanded="false" aria-controls="about">What is real?</button>
+  <button id="reset" type="button">Reset</button>
+</div>
+<main>
+  <section id="about" aria-label="About this demo" hidden>
+    <p><b>The game:</b> take a job, spend the money on the car, race a rival down the pass and climb the ladder.
+      After five free races each run costs rubies. K's Office has play rubies at the bottom.</p>
+    <p><b>Real:</b> every screen here is the Hairpin app itself (Expo and React Native), exported for the web.</p>
+    <p><b>Stood in for:</b> the Go server. In the real game it decides every price, timer and race, so a modified app
+      cannot cheat. This demo has no server. A TypeScript port of the same rules runs in this page, so that protection
+      is missing here.</p>
+    <p><b>Made up:</b> the rivals are generated. You start with a fresh account and job timers run 60 times faster.
+      Rubies are play money and nothing is sold. A reload starts over.</p>
+    <button id="about-close" type="button">Close</button>
+  </section>
+  <div id="root"></div>
+</main>
+<script src="./demo.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

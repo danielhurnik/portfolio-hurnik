@@ -1,0 +1,31 @@
+/* Upstream loads Schibsted Grotesk and JetBrains Mono from Google at build time. The demo uses upstream's fallbacks. */
+:root {
+  --font-sans: "Segoe UI", system-ui;
+  --font-mono: ui-monospace, Consolas;
+  --demo-strip: 44px;
+  scroll-padding: 24px 0 var(--demo-strip);
+}
+
+@media (max-width: 899.95px) {
+  :root {
+    --demo-strip: 72px;
+  }
+}
+
+/* Room for the line at the bottom of the screen. */
+main {
+  padding-bottom: var(--demo-strip);
+}
+
+/* On a phone, upstream squeezes the buttons of a card with several board links until they overlap. Here they wrap. */
+@media (max-width: 599.95px) {
+  [data-testid="job-card"] .MuiCardContent-root > .MuiStack-root:last-child {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  [data-testid="job-card"] .MuiCardContent-root > .MuiStack-root:last-child > * {
+    flex-shrink: 0;
+    margin-left: 0;
+  }
+}

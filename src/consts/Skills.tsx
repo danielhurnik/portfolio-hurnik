@@ -73,14 +73,3 @@ export const skillGroups: SkillGroup[] = [
 		],
 	},
 ];
-
-export const portfolioTechAndSkills = [
-	"React",
-	"TypeScript",
-	"Tailwind CSS",
-	"Vite",
-	"HTML",
-	"CSS",
-	"GitHub Pages",
-	"npm",
-];

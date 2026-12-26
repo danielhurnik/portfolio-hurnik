@@ -1,0 +1,1 @@
+import{j as r}from"./next-cache-DUXPHYmg.js";import{A as i}from"./sessionManager-DC-7YBWo.js";function m({errors:t,onDismiss:e}){return t.length?r.jsx(r.Fragment,{children:t.map((s,n)=>r.jsx(i,{severity:"warning",sx:{mb:1},onClose:()=>e(n),children:s},n))}):null}export{m as E};

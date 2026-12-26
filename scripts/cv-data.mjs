@@ -9,7 +9,7 @@ export const shared = {
 	links: [
 		{ label: "github.com/danielhurnik", href: "https://github.com/danielhurnik" },
 		{ label: "linkedin.com/in/daniel-hurník", href: "https://www.linkedin.com/in/daniel-hurník-077b27231/" },
-		{ label: "danielhurnik.github.io/portfolio-hurnik", href: "https://danielhurnik.github.io/portfolio-hurnik" },
+		{ label: "danielhurnik.github.io", href: "https://danielhurnik.github.io" },
 	],
 };
 
@@ -32,9 +32,9 @@ export const en = {
 			period: "May 2026 – Present",
 			meta: "Ostrava · Hybrid · Contract",
 			bullets: [
-				"Full-stack delivery on client products — C# and .NET back ends with Entity Framework, React and TypeScript on the front.",
-				"AI-assisted workflow: coding agents and LLM tooling used daily, from scaffolding through to review.",
-				"Ownership across the whole path to production — frontend, backend, data model and deployment.",
+				"Main product: Screentix (screentix.cz), a platform that runs screens in conferences, shops, restaurants and offices from one dashboard and updates them within seconds.",
+				"Screentix ran 40+ screens at Update Conference in Prague, a three-day event with more than 1,000 people.",
+				"Startup-style team: work across the C#/.NET back end with Entity Framework, React and TypeScript front end, data model and deployment, with coding agents used daily.",
 			],
 		},
 		{
@@ -54,8 +54,8 @@ export const en = {
 			period: "Feb 2023 – Aug 2025",
 			meta: "Ostrava · Full-time",
 			bullets: [
-				"Cross-functional team (5 FE / 5 BE) building 3 SaaS products on RSV, a construction-workflow platform.",
-				"Delivered a greenfield budgeting application used by major clients including ČEZ and SKANSKA.",
+				"RSV.online: a platform that takes construction projects from the first bid to the warranty, used by five of the top 10 construction companies. Team of 5 FE and 5 BE, three products.",
+				"Delivered a new budgeting application, built from scratch and used by major clients including ČEZ and SKANSKA.",
 				"Migrated the build system from Webpack to Vite, cutting build times significantly.",
 				"Built a GitHub Action posting pull request notifications into Microsoft Teams.",
 				"Introduced bug-reporting templates and testing guidelines; mentored junior QA testers.",
@@ -68,7 +68,7 @@ export const en = {
 			meta: "Ostrava · Full-time",
 			bullets: [
 				"Built Vue.js application front ends from designs, with partial backend work in Laravel.",
-				"Maintained live websites — hosting, DNS, WordPress and e-commerce platforms.",
+				"Maintained live websites, including hosting, DNS, WordPress and e-commerce platforms.",
 				"Took part in hiring, and worked directly with clients to gather requirements.",
 			],
 		},
@@ -109,9 +109,9 @@ export const cs = {
 			period: "Květen 2026 – Současnost",
 			meta: "Ostrava · Hybridně · Na smlouvu",
 			bullets: [
-				"Full-stack vývoj klientských produktů — backend v C# a .NET s Entity Framework, frontend v Reactu a TypeScriptu.",
-				"AI-asistovaný workflow: kódovací agenti a LLM nástroje v denním použití, od scaffoldingu po review.",
-				"Odpovědnost napříč celou cestou do produkce — frontend, backend, datový model i nasazení.",
+				"Hlavní produkt: Screentix (screentix.cz), platforma, která z jednoho místa řídí obrazovky na konferencích, v obchodech, restauracích a kancelářích a mění je během pár sekund.",
+				"Screentix řídil přes 40 obrazovek na třídenní Update Conference v Praze, kam přišlo více než 1000 lidí.",
+				"Tým funguje jako startup: práce na backendu v C#/.NET s Entity Framework, frontendu v Reactu a TypeScriptu, datovém modelu i nasazení, s kódovacími agenty v denním použití.",
 			],
 		},
 		{
@@ -131,9 +131,9 @@ export const cs = {
 			period: "Únor 2023 – Srpen 2025",
 			meta: "Ostrava · Plný úvazek",
 			bullets: [
-				"Cross-funkční tým (5 FE / 5 BE) vyvíjející 3 SaaS produkty na platformě RSV pro procesy ve stavebnictví.",
-				"Vývoj greenfield rozpočtové aplikace pro významné klienty včetně ČEZ a SKANSKA.",
-				"Migrace build systému z Webpacku na Vite — výrazné zrychlení buildů.",
+				"RSV.online: platforma pro řízení staveb od nabídky až po záruku, ve které řídí projekty pět z TOP 10 stavebních firem. Tým 5 FE a 5 BE, tři produkty.",
+				"Vývoj nové rozpočtové aplikace od nuly, kterou používají významní klienti včetně ČEZ a SKANSKA.",
+				"Migrace build systému z Webpacku na Vite a výrazné zrychlení buildů.",
 				"Vytvoření GitHub Action pro notifikace o pull requestech do Microsoft Teams.",
 				"Zavedení šablon pro hlášení chyb a testovacích postupů; mentoring junior QA testerů.",
 			],
@@ -145,7 +145,7 @@ export const cs = {
 			meta: "Ostrava · Plný úvazek",
 			bullets: [
 				"Tvorba frontendu webových aplikací ve Vue.js podle návrhů, s částečným přesahem do Laravelu.",
-				"Správa běžících webů — hosting, DNS, WordPress a e-commerce platformy.",
+				"Správa běžících webů včetně hostingu, DNS, WordPressu a e-commerce platforem.",
 				"Účast na náboru zaměstnanců a přímá komunikace s klienty při sběru požadavků.",
 			],
 		},

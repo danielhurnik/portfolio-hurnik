@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paid-mcp-gate: play the AI agent that pays for knowledge</title>
+<meta name="description" content="Search a knowledge base for free, pay to read it, and see what the publisher sees.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body data-tab="agent">
+<header class="bar">
+  <svg class="barrier" viewBox="0 0 46 26" aria-hidden="true">
+    <path class="post" d="M4 8h7v17H4z"/>
+    <g class="arm"><path d="M7 11h37v5H7z"/><path class="stripes" d="M17 11h6l-3 5h-6zM29 11h6l-3 5h-6z"/></g>
+    <circle class="hinge" cx="7.5" cy="13.5" r="2"/>
+  </svg>
+  <h1>paid-mcp-gate</h1>
+  <p class="what">AI agents search a knowledge base for free and pay to read it.</p>
+  <button type="button" class="quiet" id="reset">Start over</button>
+</header>
+<div class="tabs" role="tablist" aria-label="Side">
+  <button type="button" role="tab" id="tab-agent" aria-controls="agent" aria-selected="true">You, the AI agent</button>
+  <button type="button" role="tab" id="tab-publisher" aria-controls="publisher" aria-selected="false" tabindex="-1">The publisher <span class="news" hidden><span class="sr">, something changed</span></span></button>
+</div>
+<main>
+  <section id="agent" aria-label="You, the AI agent">
+    <div class="wallet">
+      <div id="wallet-key"></div>
+      <label class="limit">Price limit per call
+        <select id="limit"><option value="">none</option><option value="0.1">$0.10</option><option value="0.5">$0.50</option><option value="1">$1.00</option></select>
+      </label>
+    </div>
+    <div class="log" id="log" tabindex="0" aria-label="Calls between the agent and the gate"></div>
+    <div class="desk">
+      <button type="button" class="next" id="next"><span class="step"></span><span class="do"></span><span class="go" aria-hidden="true">→</span></button>
+      <p class="done" id="done" hidden></p>
+      <form id="ask" autocomplete="off">
+        <label class="sr" for="question">Your question</label>
+        <input id="question" type="text" enterkeyhint="search" maxlength="300" placeholder="Or ask in your own words">
+        <button type="submit" class="solid">Search <small>free</small></button>
+        <button type="button" id="passages">Buy 2 passages</button>
+      </form>
+      <div class="ideas" id="ideas" role="group" aria-label="Suggested questions"></div>
+    </div>
+  </section>
+  <section id="publisher" aria-label="The publisher" tabindex="0"></section>
+</main>
+<p class="honest">Demo: no AI model and no real money. You choose what the agent does, and Tarnwick is a made-up publisher.</p>
+<p class="sr" id="live" role="status"></p>
+</body>
+</html>

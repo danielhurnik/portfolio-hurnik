@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>ThirdSpace demo</title>
+    <link rel="icon" href="icon.png" />
+    <style>
+      html { height: 100%; background: #f2e6d7; }
+      /* A phone app keeps its shape on a wide screen. The transform makes the app's sheets stay inside. */
+      body {
+        display: flex; flex-direction: column; box-sizing: border-box;
+        width: 100%; max-width: 430px; height: 100%; margin: 0 auto;
+        overflow: hidden; transform: translateZ(0);
+      }
+      @media (min-width: 431px) { body { border: solid #d7c8bd; border-width: 0 1px; } }
+      #root { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+      #about {
+        display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 6px 8px 6px 16px; background: #28201e; color: #fffbf5;
+        font: 12px/1.35 "DMSans-Regular", system-ui, sans-serif;
+      }
+      #about p { margin: 0; }
+      #about button {
+        flex: none; min-height: 32px; padding: 0 12px; border: 1px solid #fffbf580; border-radius: 8px;
+        background: none; color: inherit; font: inherit; cursor: pointer;
+      }
+      #about button:focus-visible { outline: 2px solid #fffbf5; outline-offset: 1px; }
+    </style>
+  </head>
+  <body>
+    <noscript>This demo needs JavaScript.</noscript>
+    <div id="root"></div>
+    <div id="about">
+      <p>Demo: made-up people, no server.<br />The map is a sketch, the phone app has a real one.</p>
+      <button type="button" onclick="location.reload()">Start over</button>
+    </div>
+    <script src="app.js" defer></script>
+  </body>
+</html>
