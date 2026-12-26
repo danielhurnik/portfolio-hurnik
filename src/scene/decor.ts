@@ -200,7 +200,7 @@ export function buildDecor(m: Materials) {
 	frame = on(0, 3.02, 5.32, -0.4);
 	for (const side of [1, -1]) {
 		const lean = -0.17 * side;
-		kit.box(m.paper, [0.68, 1.24, 0.06], [0, 0.64, side * 0.14], [lean, 0, 0]);
+		kit.box(m.coal, [0.68, 1.24, 0.06], [0, 0.64, side * 0.14], [lean, 0, 0]);
 		show(tall, frame, 0.56, 0.995, [0, 0.67, side * 0.172], -0.17, side > 0 ? 0 : Math.PI, 4);
 	}
 	// One more on a pole, over the way to the trolley.
