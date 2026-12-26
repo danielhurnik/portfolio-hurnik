@@ -16,7 +16,7 @@ TWOLLAZY_DIR=../../../2LLazy npm run build
 
 In PowerShell set the variable first: `$env:TWOLLAZY_DIR = "..."`. `OUT_DIR` changes where the build goes.
 `preview.webp` in the output folder is a screenshot and the build leaves it alone.
-The current build was made from commit `5c5be8e`.
+The current build was made from commit `37afeb3`.
 
 ## What is real
 
@@ -33,17 +33,19 @@ The current build was made from commit `5c5be8e`.
 |---|---|
 | Prisma and PostgreSQL | `src/shims/prisma.ts`, the few operations the app uses, in memory |
 | Job boards and scrapers | `src/shims/registry.ts`, which answers from `src/data/postings.ts` after a short delay |
-| Next.js router, links, cache | `src/shims/next-*.ts(x)` and a small hash router |
+| Next.js router, links, headers, cache | `src/shims/next-*.ts(x)` and a small hash router |
+| `next/font/google` | The same fonts (Arimo, Cousine, Tinos) from `@fontsource`, served from the demo's own folder |
 | Login | One made-up user, always signed in |
 | Apollo Server | The one mutation the page sends goes straight to upstream's resolver |
 | Ollama | Always "not installed", which upstream supports |
 | Google Calendar, filling in application forms | Marked as not available |
 | PDF text extraction | Not available. A `.txt` CV works |
 
-Some details differ from the app: the limit of one search per ten seconds is off, a tap on a match score shows the
-reasons at once, the first search starts by itself, the calendar columns are forced to equal widths, the buttons of a job
-card wrap on a phone, a message above
-the list scrolls into view, and system fonts replace the two web fonts.
+Some details differ from the app: the limit of one search per ten seconds is off, a quick tap on a match score opens
+the reasons, the first search starts by itself, a message above the list scrolls into view, and its button stays inside
+it on a phone.
+
+The fonts are under the SIL Open Font License. Its text is in `assets/font-licences.txt` next to the bundle.
 
 ## The data
 

@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
@@ -11,6 +11,7 @@ if (!upstream || !existsSync(path.join(upstream, "src/lib/jobs/pipeline.ts"))) {
 }
 const upstreamSrc = path.join(path.resolve(upstream), "src");
 const outDir = process.env.OUT_DIR ? path.resolve(process.env.OUT_DIR) : path.resolve(here, "../../public/demos/2llazy");
+const FONTS = ["arimo", "cousine", "tinos"];
 const shim = (file) => normalizePath(path.join(here, "src/shims", file));
 
 /** Packages that only exist on a server or inside Next.js. */
@@ -18,6 +19,7 @@ const PACKAGES = {
   "next/link": shim("next-link.tsx"),
   "next/navigation": shim("next-navigation.ts"),
   "next/dynamic": shim("next-dynamic.tsx"),
+  "next/headers": shim("next-headers.ts"),
   "next/cache": shim("next-cache.ts"),
   "next-auth/react": shim("next-auth-react.tsx"),
   "@prisma/client": shim("prisma-client.ts"),
@@ -32,6 +34,7 @@ const MODULES = {
   "lib/prisma.ts": shim("prisma.ts"),
   "lib/ollama.ts": shim("ollama.ts"),
   "lib/googleCalendar.ts": shim("google-calendar.ts"),
+  "lib/googleCalendarConnection.ts": shim("google-calendar-connection.ts"),
   "lib/jobs/registry.ts": shim("registry.ts"),
   "app/settings/_components/GoogleCalendarCard.tsx": shim("GoogleCalendarCard.tsx"),
 };
@@ -57,14 +60,14 @@ function standIns() {
   };
 }
 
-/** Upstream's calendar columns widen with their entries and leave the weekday labels behind. Equal columns fix that. */
-function equalCalendarColumns() {
+/** The fonts are under the SIL Open Font License, which asks for its text to travel with them. */
+function fontLicences() {
   return {
-    name: "equal-calendar-columns",
-    enforce: "pre",
-    transform(code, id) {
-      if (!normalizePath(id).endsWith("/interviews/_components/CalendarGrid.tsx")) return null;
-      return { code: code.replace("repeat(${DAYS_PER_WEEK}, 1fr)", "repeat(${DAYS_PER_WEEK}, minmax(0, 1fr))"), map: null };
+    name: "font-licences",
+    apply: "build",
+    generateBundle() {
+      const texts = FONTS.map((font) => readFileSync(path.join(here, "node_modules/@fontsource", font, "LICENSE"), "utf8"));
+      this.emitFile({ type: "asset", fileName: "assets/font-licences.txt", source: texts.join("\n\n") });
     },
   };
 }
@@ -83,7 +86,7 @@ function cleanAssets() {
 export default defineConfig({
   root: here,
   base: "./",
-  plugins: [standIns(), equalCalendarColumns(), react(), cleanAssets()],
+  plugins: [standIns(), react(), fontLicences(), cleanAssets()],
   define: {
     "process.env.OLLAMA_MODEL": "undefined",
     "process.env.OLLAMA_EMBED_MODEL": "undefined",
