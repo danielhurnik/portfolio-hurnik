@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { buildChair, buildDecor } from "./decor";
+import { buildKeyboard } from "./keyboard";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { HEADFRAME_X, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { buildVisitorProps, DUCK } from "./player";
@@ -12,7 +13,7 @@ const LIFT: [number, number] = [5.3, 2.75];
 /** Where the workstations stand, and the way their screens face. */
 const DESK: [number, number] = [-0.35, 3.45];
 const DESK_TURN = 1.12;
-export const SPOT: [number, number] = [DESK[0] + Math.sin(DESK_TURN) * 1.15, DESK[1] + Math.cos(DESK_TURN) * 1.15 - 0.2];
+export const SPOT: [number, number] = [DESK[0] + Math.sin(DESK_TURN) * 1.06, DESK[1] + Math.cos(DESK_TURN) * 1.06 - 0.2];
 
 /**
  * The way of the visitors: x, y, z and size. The sky is painted on the walls of the yard, so
@@ -66,8 +67,10 @@ function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Materia
 			});
 			// Whoever sits hangs the backpack over the chair.
 			if (pack) pack.visible = sit < 0.5;
-			arms[0].rotation.x = -swing - work * (1.25 + Math.sin(time * 13) * 0.1);
-			arms[1].rotation.x = swing - work * (1.25 + Math.cos(time * 11) * 0.1);
+			// Whoever types at a desk brings both hands together over the keyboard.
+			const [lift, tap] = [1.25 + sit * 0.25, 0.1 - sit * 0.05];
+			arms[0].rotation.set(-swing - work * (lift + Math.sin(time * 13) * tap), work * sit * 0.28, 0, "YXZ");
+			arms[1].rotation.set(swing - work * (lift + Math.cos(time * 11) * tap), work * sit * -0.28, 0, "YXZ");
 			group.position.y += Math.abs(Math.sin(time * 9)) * 0.05 * stride - sit * 0.4;
 		},
 	};
@@ -140,7 +143,6 @@ function buildStations(m: Materials, kit: Kit) {
 		const h = 0.12 + ((i * 3) % 5) * 0.075;
 		kit.box(i === 3 ? m.codeB : m.codeA, [0.08, h, 0.02], [-0.22 + i * 0.11, 1.25 + h / 2, -0.09]);
 	}
-	for (let i = 0; i < 9; i++) kit.box([m.signalGreen, m.yellow, m.signal][i % 3], [0.06, 0.03, 0.06], [-0.6 + i * 0.12, 1.0, 0.24]);
 
 	// Webdevel: a computer that has seen a few websites, and its case under the desk.
 	kit.place(DESK[0], LEVELS[3] + 0.13, DESK[1], DESK_TURN);
@@ -263,6 +265,15 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 		group.add(chair.group);
 		return chair;
 	});
+	// The same keyboard at both jobs, in front of whoever sits there.
+	const keyboard = buildKeyboard(m);
+	for (const level of [0, 2]) {
+		const copy = level ? keyboard.clone() : keyboard;
+		const [x, z] = [0.18, 0.17];
+		copy.position.set(DESK[0] + x * Math.cos(DESK_TURN) + z * Math.sin(DESK_TURN), LEVELS[level] + 0.13 + 0.99, DESK[1] - x * Math.sin(DESK_TURN) + z * Math.cos(DESK_TURN));
+		copy.rotation.y = DESK_TURN;
+		group.add(copy);
+	}
 	const decor = buildDecor(m);
 	group.add(decor.group);
 
