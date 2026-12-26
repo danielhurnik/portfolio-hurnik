@@ -130,10 +130,12 @@ export function buildFurnace(m: Materials) {
 		const k2 = (i + 1) / 13;
 		const at = (t: number, up: number, z: number): V3 => [-14.5 + 11.1 * t, 0.4 + 18 * t + up, 2 - 1.6 * t + z];
 		for (const z of [-0.9, 0.9]) kit.beam(m.steel, at(k, 0, z), at(k2, 1.3, z), 0.1);
-		kit.beam(m.steel, at(k, 0, -0.9), at(k, 0, 0.9), 0.12);
+		// The cross bars hang low enough for the trolley to pass over them.
+		for (const z of [-0.9, 0.9]) kit.beam(m.steel, at(k, 0, z), at(k, -1.25, z), 0.1);
+		kit.beam(m.steel, at(k, -1.25, -0.9), at(k, -1.25, 0.9), 0.12);
 	}
-	kit.beam(m.steelDark, [-9, 0, 0.4], [-8.8, 9.4, 1.2], 0.3);
-	kit.beam(m.steelDark, [-9, 0, 2], [-8.8, 9.4, 1.2], 0.3);
+	kit.beam(m.steelDark, [-9, 0, 0.4], [-8.8, 9.5, 0.24], 0.26);
+	kit.beam(m.steelDark, [-9, 0, 2], [-8.8, 9.5, 2.12], 0.26);
 
 	// The tap: a runner of molten iron leading to a ladle.
 	kit.box(m.concrete, [1.7, 0.7, 6], [1, 0.75, 5.2]);
@@ -189,7 +191,8 @@ export function buildStoves(m: Materials) {
 		gauges.push(gauge);
 		group.add(gauge);
 	});
-	kit.pipe(m.yellow, [[23.4, 3.1, 3], [9, 3.1, 3], [6, 3.1, 2.4], [3.1, 2.9, 0.8]], 0.46, 40, 12);
+	// The hot-air main passes behind the lift on its way to the furnace.
+	kit.pipe(m.yellow, [[23.4, 3.1, 3], [9, 3.1, 3], [7.2, 3.1, 1.7], [5.9, 3.1, 0.2], [4.3, 3, -0.9], [2.9, 2.9, -1.2]], 0.46, 64, 12);
 	kit.box(m.steelDark, [14.4, 0.16, 1], [15.8, 11.4, 2.2]);
 	kit.beam(m.yellow, [8.6, 12.4, 2.66], [23, 12.4, 2.66], 0.08);
 	for (let x = 8.6; x <= 23; x += 1.44) kit.beam(m.yellow, [x, 11.4, 2.66], [x, 12.4, 2.66], 0.07);
