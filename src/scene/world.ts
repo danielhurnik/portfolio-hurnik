@@ -11,7 +11,7 @@ import dayUrl from "./scenery/panorama-day.webp";
 import nightUrl from "./scenery/panorama-night.webp";
 import treesUrl from "./scenery/trees.webp";
 import yardUrl from "./scenery/yard.webp";
-import { type Action, createPlayer } from "./player";
+import { type Action, createPlayer, TALKERS } from "./player";
 import { createSignposts, type SignLanguage, type SignNames } from "./signposts";
 import {
 	buildDetails,
@@ -25,6 +25,7 @@ import {
 	STOVE_X,
 	TRACK_Z,
 	TRAIN_X,
+	trolleyAt,
 	WAGON_X,
 	WALLS,
 } from "./models";
@@ -49,6 +50,8 @@ interface WorldOptions {
 	/** Reports what the visitor can do where they stand. */
 	onAction: (action: Action | null) => void;
 	onTalk: (index: number) => void;
+	/** A CV was taken from the counter, and is then held up to be read. */
+	onTakeCv: () => void;
 	onCv: () => void;
 	/** Escape was pressed while the mouse was turning the view. */
 	onEscape: () => void;
@@ -239,8 +242,8 @@ export async function createWorld(options: WorldOptions) {
 	const [panorama, trees, grass, yard] = await pictures;
 	onProgress(0.45);
 	const surroundings = buildSurroundings(materials, { trees, grass, yard });
-	scene.add(furnace.group, stoves.group, headframe.group, train.group, surroundings.group, buildDetails(materials), life.group, player.marker, signposts.group, camera);
-	camera.add(player.arm);
+	scene.add(furnace.group, stoves.group, headframe.group, train.group, surroundings.group, buildDetails(materials), life.group, player.marker, signposts.group, player.hands.receiver, player.hands.cord, camera);
+	camera.add(player.hands.arm);
 	surroundings.front.visible = false;
 	await breathe();
 	const sky = createWalls(preparePanorama(panorama));
@@ -331,6 +334,7 @@ export async function createWorld(options: WorldOptions) {
 	let spin = 0;
 	let burstLeft = 0;
 	let running = true;
+	let resting = false;
 	let frame = 0;
 	let hovered: Section | null = null;
 	const pointer = new THREE.Vector2(0, 0);
@@ -352,7 +356,9 @@ export async function createWorld(options: WorldOptions) {
 	const trainX = new Smooth(TRAIN_X, reducedMotion ? 0.0001 : 0.6);
 	/** 0 is the guided camera, 1 is the visitor's own eyes. */
 	const eyes = new Smooth(0, reducedMotion ? 0.0001 : 0.5);
-	const guided = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
+	const guided = { position: new THREE.Vector3(), direction: new THREE.Vector3() };
+	/** How far the head has to turn between the two, kept so that it never changes its mind on the way. */
+	let swing = 0;
 	const heat = LEVELS.map(() => new Smooth(0, 0.35));
 	const gaugeHeat = STOVE_X.map(() => new Smooth(0.16, 0.55));
 	const parallaxX = new Smooth(0, 0.5);
@@ -416,20 +422,29 @@ export async function createWorld(options: WorldOptions) {
 		switch (action.kind) {
 			case "lift":
 				floor ??= aimed ?? undefined;
-				if (floor !== undefined && player.sendLift(floor)) floorPanel.press(floor);
+				if (floor !== undefined) player.press(floor, () => floorPanel.spot(floor!), floor !== aimed, () => floorPanel.press(floor!));
 				return;
 			case "trolley":
 				return player.rideTrolley(action.up);
 			case "egg":
 				if (action.egg === "cat") player.pet();
+				if (action.egg === "ufo") player.greet(() => life.ufo.position, true);
 				return findEgg(action.egg);
 			case "stop":
+				if (action.section === "contact")
+					return player.call(() => {
+						onTheSpot = true;
+						options.onPick("contact", 0);
+					});
 				onTheSpot = true;
 				return options.onPick(action.section, action.index);
 			case "talk":
+				player.greet(() => new THREE.Vector3(TALKERS[action.index][0], 1.8, TALKERS[action.index][1]));
+				life.greet(action.index);
 				return options.onTalk(action.index);
 			case "cv":
-				return options.onCv();
+				options.onTakeCv();
+				return player.takeCv(options.onCv);
 		}
 	};
 	/** The visitor asked for the next stop where they stand, rather than through the menu. */
@@ -455,7 +470,7 @@ export async function createWorld(options: WorldOptions) {
 		if (released && performance.now() - closedAt < 5000) setTimeout(resume, 60);
 	};
 	const resume = () => {
-		if (running && playing && !stop && !escapeDown) lock();
+		if (running && playing && !stop && !resting && !escapeDown) lock();
 	};
 	window.addEventListener("keydown", onEscapeKey, true);
 	window.addEventListener("keyup", onEscapeKey, true);
@@ -463,13 +478,13 @@ export async function createWorld(options: WorldOptions) {
 		Object.assign(drag, { active: false });
 		Object.assign(gazing, { yaw: 0, pitch: 0 });
 		if (locked()) {
-			if (!playing || stop) unlock();
+			if (!playing || stop || resting) unlock();
 			return;
 		}
 		// The browser keeps Escape to itself and just lets go of the mouse. Switching windows does that too, but shouldn't end the walk.
 		if (performance.now() - closedAt < 700) return;
 		setTimeout(() => {
-			if (running && playing && !stop && !locked() && document.hasFocus()) options.onEscape();
+			if (running && playing && !stop && !resting && !locked() && document.hasFocus()) options.onEscape();
 		}, 80);
 	};
 	document.addEventListener("pointerlockchange", onLock);
@@ -621,6 +636,8 @@ export async function createWorld(options: WorldOptions) {
 		for (const key of Object.keys(LABEL_ANCHORS) as Section[]) {
 			const element = labels[key];
 			if (!element) continue;
+			// They wait until the camera is nearly back from a walk.
+			element.style.visibility = eyes.value > 0.25 ? "hidden" : "";
 			projected.set(...LABEL_ANCHORS[key]);
 			projected.project(camera);
 			if (projected.z > 1) projected.multiplyScalar(-1);
@@ -682,7 +699,7 @@ export async function createWorld(options: WorldOptions) {
 		furnace.liftMat.color.set("#ffd58a").multiplyScalar(0.9 + k * 0.5);
 		const climb = 0.5 - 0.5 * Math.cos(elapsed * 0.34);
 		if (playing) furnace.skip.position.set(...player.trolley);
-		else furnace.skip.position.set(-14.1 + 10.3 * climb, 1.2 + 16.7 * climb, 2 - 1.5 * climb);
+		else furnace.skip.position.set(...trolleyAt(climb));
 		const choosing = onFoot && player.action?.kind === "lift" ? player.action : null;
 		aimed = null;
 		if (choosing && mouse) {
@@ -750,21 +767,45 @@ export async function createWorld(options: WorldOptions) {
 		const e = eyes.to(playing ? 1 : 0, dt);
 		if (e > 0.0005) {
 			guided.position.copy(camera.position);
-			guided.quaternion.copy(camera.quaternion);
+			camera.getWorldDirection(guided.direction);
+			const yaw = Math.atan2(-guided.direction.x, -guided.direction.z);
+			const pitch = Math.asin(guided.direction.y);
 			player.see(camera);
-			camera.position.lerpVectors(guided.position, camera.position, e);
-			camera.quaternion.copy(guided.quaternion.slerp(camera.quaternion, e));
+			const own = camera.rotation;
+			const apart = own.y - yaw - (e > 0.97 ? 0 : swing);
+			swing = own.y - yaw - Math.round(apart / (Math.PI * 2)) * Math.PI * 2;
+			// The guided camera stands outside the painted walls, which can only be seen through while
+			// looking at the works. So the head turns first, and only then does the camera pull back.
+			const away = 1 - e;
+			const hurry = Math.min(1, Math.abs(swing) / (Math.PI / 2));
+			const turned = THREE.MathUtils.lerp(away, THREE.MathUtils.smoothstep(away, 0, 0.55), hurry);
+			const moved = THREE.MathUtils.lerp(away, Math.max(0, (away - 0.15) / 0.85) ** 1.6, hurry);
+			// From the ground it goes up over the train, from a platform or the lift straight out.
+			const out = player.area === "ground" ? { up: 12, front: 2 } : { up: 0, front: 10 };
+			const [start, half, end] = [(1 - moved) ** 2, 2 * moved * (1 - moved), moved ** 2];
+			const { x, y, z } = camera.position;
+			camera.position.set(
+				x * (start + half) + guided.position.x * end,
+				y * start + (y + out.up) * half + guided.position.y * end,
+				z * start + (z + out.front) * half + guided.position.z * end,
+			);
+			camera.rotation.set(THREE.MathUtils.lerp(own.x, pitch, turned), yaw + swing * (1 - turned), own.z * e, "YXZ");
+			surroundings.front.visible = e > 0.9 || Math.abs(swing * (1 - turned)) > 0.6;
+		} else {
+			swing = 0;
+			surroundings.front.visible = false;
 		}
-		surroundings.front.visible = e > 0.9;
-		player.arm.visible &&= e > 0.9;
 		camera.fov = FOV + ((width < height ? 82 : 64) * zoom - FOV) * e;
 		camera.near = e > 0.5 ? 0.12 : 1;
 		const sx = cam.shiftX.to((insets.right - insets.left) / 2 / width, dt);
 		const sy = cam.shiftY.to((insets.bottom - insets.top) / 2 / height, dt);
 		camera.setViewOffset(width, height, sx * width, sy * height, width, height);
 		camera.updateMatrixWorld();
+		player.hands.cord.visible = playing;
+		if (playing) player.reach(dt, camera);
+		player.hands.arm.visible &&= e > 0.9;
 		above.position.copy(camera.position);
-		surroundings.faceCamera(e > 0.5 ? player.look.yaw : azimuth);
+		surroundings.faceCamera(e > 0.0005 ? camera.rotation.y : azimuth);
 		const flicker = reducedMotion ? 1 : 0.86 + 0.14 * Math.sin(elapsed * 9) * Math.sin(elapsed * 5.3);
 		// The lights are set for the view from afar. Standing next to them, a fraction is plenty.
 		furnaceLight.intensity = power.furnace * flicker * (1 - 0.72 * e);
@@ -793,7 +834,6 @@ export async function createWorld(options: WorldOptions) {
 		last = performance.now();
 		frame = requestAnimationFrame(step);
 	};
-	let resting = false;
 	const onVisibility = () => {
 		cancelAnimationFrame(frame);
 		if (!document.hidden && running && !resting) start();
@@ -890,8 +930,10 @@ export async function createWorld(options: WorldOptions) {
 		setPlaying(value: boolean) {
 			if (value === playing) return;
 			playing = value;
+			// Turning all the way round takes a little longer.
+			if (!reducedMotion) eyes.time = 0.5 + 0.3 * Math.min(1, Math.abs(Math.sin(player.look.yaw / 2)));
 			player.marker.visible = false;
-			player.arm.visible = false;
+			player.settle();
 			player.setInput(0, 0, false);
 			if (value) player.visit(stop);
 			if (value && !stop) lock();
@@ -920,6 +962,12 @@ export async function createWorld(options: WorldOptions) {
 		setResting(value: boolean) {
 			if (value === resting) return;
 			resting = value;
+			if (value) unlock();
+			else {
+				closedAt = performance.now();
+				player.putDown();
+				resume();
+			}
 			onVisibility();
 		},
 		setInsets(value: Insets) {

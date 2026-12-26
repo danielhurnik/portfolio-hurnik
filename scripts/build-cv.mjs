@@ -1,5 +1,6 @@
 /**
- * Renders public/resume-en.pdf and public/resume-cs.pdf from scripts/cv-data.mjs.
+ * Renders public/resume-en.pdf and public/resume-cs.pdf from scripts/cv-data.mjs,
+ * and the same pages as .html for reading inside the site.
  *
  *   node scripts/build-cv.mjs
  *
@@ -21,6 +22,10 @@ const render = (d) => `<!doctype html>
 <html lang="${d.lang}">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>${esc(shared.name)}, CV</title>
+<base target="_blank">
 <style>
   :root {
     --ink: #16161a;
@@ -130,6 +135,24 @@ const render = (d) => `<!doctype html>
   .lang-level { color: var(--soft); }
   .edu-school { font-weight: 600; color: var(--ink); }
   .edu-period { color: var(--soft); font-size: 8.4pt; }
+
+  /* Read inside the site rather than printed. */
+  @media screen {
+    html { background: #fff; color-scheme: light; }
+    body { max-width: 210mm; margin: 0 auto; padding: 12mm 14mm; zoom: 1.2; }
+    .contact a:hover { text-decoration: underline; }
+    .contact a, .whole { display: inline-block; }
+  }
+  @media screen and (max-width: 700px) {
+    body { padding: 18px; font-size: 10.6pt; zoom: 1; }
+    .profile { text-align: left; }
+    .contact { font-size: 10pt; line-height: 1.9; }
+    .job-head { display: block; }
+    .job-period, .job-meta, .edu-period { font-size: 9.5pt; }
+    .grid-row, .two-col { grid-template-columns: 1fr; }
+    .grid-row { gap: 0; margin-bottom: 6pt; }
+    li::before { top: 5.4pt; }
+  }
 </style>
 </head>
 <body>
@@ -137,7 +160,7 @@ const render = (d) => `<!doctype html>
     <h1>${esc(shared.name)}</h1>
     <p class="role">${esc(d.title)}</p>
     <div class="contact">
-      ${esc(shared.location)}<span class="sep">·</span>${esc(shared.phone)}<span class="sep">·</span><a href="mailto:${esc(shared.email)}">${esc(shared.email)}</a>
+      ${esc(shared.location)}<span class="sep">·</span><span class="whole">${esc(shared.phone)}</span><span class="sep">·</span><a href="mailto:${esc(shared.email)}">${esc(shared.email)}</a>
     </div>
     <div class="contact" style="margin-top:1.5pt">
       ${shared.links
@@ -206,9 +229,7 @@ const browser = await chromium.launch({
 for (const data of [en, cs]) {
 	const page = await browser.newPage();
 	const html = render(data);
-	if (process.env.CV_DEBUG_HTML) {
-		writeFileSync(resolve(process.env.CV_DEBUG_HTML, `resume-${data.lang}.html`), html);
-	}
+	writeFileSync(resolve(publicDir, `resume-${data.lang}.html`), html.replace(/[ \t]+$/gm, ""));
 	await page.setContent(html, { waitUntil: "networkidle" });
 	await page.evaluate(() => document.fonts.ready);
 	const pdf = await page.pdf({

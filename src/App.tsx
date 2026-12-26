@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Download, Footprints, Github, Mail, Moon, Sun } from "lucide-react";
+import { FileText, Footprints, Github, Mail, Moon, Sun } from "lucide-react";
 import { translations } from "./i18n/translations";
 import { CONTACT, SOCIAL } from "./consts/Profile";
 import { PROJECTS } from "./consts/Projects";
 import type { Egg } from "./scene/life";
 import type { Action } from "./scene/player";
 import type { Insets, Section, World } from "./scene/world";
-import { floorNames, hrefFor, moveTo, SECTIONS, TOUR, useOpenDemo, useTourPosition } from "./tour";
+import { cvHref, floorNames, hrefFor, moveTo, SECTIONS, TOUR, useOpenCv, useOpenDemo, useTourPosition } from "./tour";
+import Cv from "./components/Cv";
 import Demo from "./components/Demo";
 import Panel from "./components/Panel";
 import Play from "./components/Play";
@@ -38,6 +39,8 @@ export default function App() {
 	const [visited, setVisited] = useState<string[]>([]);
 	const position = useTourPosition();
 	const demo = useOpenDemo();
+	const cv = useOpenCv();
+	const covered = demo !== null || cv;
 	const stop = TOUR[position];
 	const t = translations[language];
 	const { home, nav, tour, sections } = t;
@@ -105,8 +108,8 @@ export default function App() {
 
 	// Arrow keys step through the tour, Escape returns to the overview.
 	useEffect(() => {
-		// An open demo has the keyboard and the wheel to itself.
-		if (demo !== null) return;
+		// An open demo or CV has the keyboard and the wheel to itself.
+		if (covered) return;
 		const onKey = (e: KeyboardEvent) => {
 			if (e.ctrlKey || e.metaKey || e.altKey) return;
 			if (e.key === "Escape") {
@@ -122,12 +125,12 @@ export default function App() {
 		};
 		window.addEventListener("keydown", onKey);
 		return () => window.removeEventListener("keydown", onKey);
-	}, [position, playing, ready, demo]);
+	}, [position, playing, ready, covered]);
 
 	// One scroll gesture moves one stop, unless the panel itself can scroll.
 	const wheel = useRef({ total: 0, last: 0, lockedUntil: 0 });
 	useEffect(() => {
-		if (demo !== null) return;
+		if (covered) return;
 		const onWheel = (e: WheelEvent) => {
 			if (e.ctrlKey) return;
 			if (playing && position === 0) return world.current?.zoom(Math.sign(e.deltaY) * 0.08);
@@ -146,7 +149,7 @@ export default function App() {
 		};
 		window.addEventListener("wheel", onWheel, { passive: true });
 		return () => window.removeEventListener("wheel", onWheel);
-	}, [position, playing, demo]);
+	}, [position, playing, covered]);
 
 	const discover = (eggs: Egg[], stops: string[], message: Toast | null) => {
 		const everything = eggs.length + stops.length === TOTAL && found.length + visited.length < TOTAL;
@@ -156,13 +159,6 @@ export default function App() {
 		setToast(everything ? "complete" : message);
 	};
 	const findEgg = (egg: Egg) => discover(found.includes(egg) ? found : [...found, egg], visited, { egg });
-	const takeCv = () => {
-		const link = document.createElement("a");
-		link.href = home.resumeUrl;
-		link.download = "";
-		link.click();
-		setToast("cv");
-	};
 	useEffect(() => {
 		if (!toast) return;
 		const timer = setTimeout(() => setToast(null), 7000);
@@ -181,7 +177,7 @@ export default function App() {
 			<Stage
 				stop={stop}
 				playing={playing}
-				resting={demo !== null}
+				resting={covered}
 				night={night}
 				language={language}
 				names={SIGN_NAMES}
@@ -194,7 +190,8 @@ export default function App() {
 				onEgg={findEgg}
 				onAction={setAction}
 				onTalk={(talk) => setToast({ talk })}
-				onCv={takeCv}
+				onTakeCv={() => setToast("cv")}
+				onCv={() => { window.location.hash = cvHref(null); }}
 				onEscape={leave}
 				onProgress={(done) => loader.current?.style.setProperty("--done", String(done))}
 				onReady={() => setReady(true)}
@@ -217,7 +214,7 @@ export default function App() {
 			<header className="bar">
 				<a className="name" href="#" aria-label={`${home.name}, ${tour.overview}`}>{home.name}</a>
 				<div className="controls">
-					<a className="cv" href={home.resumeUrl} download>{home.resumeLabel}</a>
+					<a className="cv" href={cvHref(stop)}>{home.resumeRead}</a>
 					<div className="languages">
 						{(["en", "cs"] as const).map((code) => (
 							<button key={code} type="button" lang={code} aria-pressed={language === code} onClick={() => setLanguage(code)}>
@@ -245,7 +242,7 @@ export default function App() {
 									<Footprints size={18} />{t.game.play}
 								</button>
 							)}
-							<a className={failed ? "button" : "text-link"} href={home.resumeUrl} download><Download size={18} />{home.resumeLabel}</a>
+							<a className={failed ? "button" : "text-link"} href={cvHref(null)}><FileText size={18} />{home.resumeRead}</a>
 							<a className="text-link" href={`mailto:${CONTACT.email}`}><Mail size={18} />{t.contact.emailLabel}</a>
 							<a className="text-link" href={SOCIAL.github}><Github size={18} />{home.github}</a>
 						</div>
@@ -268,6 +265,7 @@ export default function App() {
 				</div>
 				{stop && <Panel t={t} position={position} ref={panel} onWalk={failed ? undefined : () => { setPlaying(true); moveTo(0); }} />}
 				{demo !== null && <Demo key={demo} t={t.projects} index={demo} />}
+				{cv && <Cv t={home} />}
 			</main>
 
 			<div className="toast" role="status">

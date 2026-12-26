@@ -25,6 +25,7 @@ interface StageProps {
 	onEgg: (egg: Egg) => void;
 	onAction: (action: Action | null) => void;
 	onTalk: (index: number) => void;
+	onTakeCv: () => void;
 	onCv: () => void;
 	onEscape: () => void;
 	onProgress: (done: number) => void;
@@ -55,6 +56,7 @@ export default function Stage(props: StageProps) {
 					onEgg: (egg) => latest.current.onEgg(egg),
 					onAction: (action) => latest.current.onAction(action),
 					onTalk: (index) => latest.current.onTalk(index),
+					onTakeCv: () => latest.current.onTakeCv(),
 					onCv: () => latest.current.onCv(),
 					onEscape: () => latest.current.onEscape(),
 					night: latest.current.night,
