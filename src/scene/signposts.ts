@@ -25,8 +25,8 @@ interface Post {
 /** Signposts stand wherever the way splits. */
 export const POSTS: Post[] = [
 	{ at: [19.7, 14.9], via: { experience: EAST, skills: EAST, contact: WEST } },
-	{ at: [8.9, 9.6], via: { projects: [-1, 11.5] } },
-	{ at: [-12.2, 8.4], via: { projects: [-6, 11.5] } },
+	{ at: [8.9, 10.2], via: { projects: [-1, 11.5], contact: [-1, 9] } },
+	{ at: [-12.2, 10.2], via: { projects: [-6, 11.5] } },
 	{ at: [-22.3, 16], via: { experience: WEST, contact: WEST, skills: WEST } },
 	{ at: [6.6, -7.4], via: { experience: [8, -3], projects: [26, -4], skills: [26, -6], contact: [-6, -10] } },
 ];
