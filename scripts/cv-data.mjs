@@ -43,8 +43,8 @@ export const en = {
 			period: "Aug 2025 – Present",
 			meta: "Remote · Project-based",
 			bullets: [
-				"Project-based frontend and backend work for companies, alongside my main role.",
-				"Data-heavy SaaS platforms, e-commerce systems and smaller single-page apps.",
+				"Daddy's Garage (in progress): a complete redesign for a seller of premium and sports cars, with a blog and an admin for the client. React, Express, Prisma, PostgreSQL.",
+				"SVX: work on the company's administration system.",
 				"Full delivery ownership: scoping, build, deployment and handover.",
 			],
 		},
@@ -120,8 +120,8 @@ export const cs = {
 			period: "Srpen 2025 – Současnost",
 			meta: "Na dálku · Projektově",
 			bullets: [
-				"Projektová spolupráce s firmami na frontendu i backendu, vedle hlavního úvazku.",
-				"Datově náročné SaaS platformy, e-commerce systémy a menší jednostránkové aplikace.",
+				"Daddy's Garage (ve vývoji): kompletní redesign webu pro prodejce prémiových a sportovních aut, s blogem a administrací pro klienta. React, Express, Prisma, PostgreSQL.",
+				"SVX: práce na administračním systému firmy.",
 				"Kompletní odpovědnost za dodávku: scoping, vývoj, nasazení a předání.",
 			],
 		},

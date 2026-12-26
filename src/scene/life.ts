@@ -135,27 +135,62 @@ function buildStations(m: Materials, kit: Kit) {
 	];
 }
 
+const CAT_LEG = 0.35;
+
+/** Sits by default, and gets up on four legs to walk. */
 function buildCat(m: Materials) {
 	const group = new THREE.Group();
-	const body = new Kit()
-		.add(m.fur, new THREE.SphereGeometry(0.26, 14, 10), new THREE.Matrix4().makeScale(0.92, 1.25, 1.05).setPosition(0, 0.3, -0.05))
-		.put(m.fur, new THREE.SphereGeometry(0.2, 14, 10), [0, 0.72, 0.1])
-		.put(m.paper, new THREE.SphereGeometry(0.12, 10, 8), [0, 0.42, 0.16])
-		.put(m.fur, new THREE.ConeGeometry(0.075, 0.16, 4), [-0.11, 0.92, 0.08], [0, 0, 0.18])
-		.put(m.fur, new THREE.ConeGeometry(0.075, 0.16, 4), [0.11, 0.92, 0.08], [0, 0, -0.18])
-		.box(m.blossom, [0.04, 0.03, 0.02], [0, 0.69, 0.295]);
+	const part = (kit: Kit) => {
+		const made = kit.build();
+		group.add(made);
+		return made;
+	};
+	const torso = part(
+		new Kit()
+			.add(m.fur, new THREE.SphereGeometry(0.26, 14, 10), new THREE.Matrix4().makeScale(0.92, 1.25, 1.05))
+			.put(m.paper, new THREE.SphereGeometry(0.12, 10, 8), [0, 0.12, 0.21]),
+	);
+	const face = new Kit()
+		.put(m.fur, new THREE.SphereGeometry(0.2, 14, 10))
+		.put(m.fur, new THREE.ConeGeometry(0.075, 0.16, 4), [-0.11, 0.2, -0.02], [0, 0, 0.18])
+		.put(m.fur, new THREE.ConeGeometry(0.075, 0.16, 4), [0.11, 0.2, -0.02], [0, 0, -0.18])
+		.box(m.blossom, [0.04, 0.03, 0.02], [0, -0.03, 0.195]);
 	for (const x of [-0.08, 0.08]) {
-		body.put(m.signalGreen, new THREE.SphereGeometry(0.038, 8, 6), [x, 0.75, 0.265]);
-		body.box(m.steelDark, [0.014, 0.05, 0.02], [x, 0.75, 0.3]);
-		body.put(m.paper, new THREE.SphereGeometry(0.07, 8, 6), [x, 0.05, 0.2]);
+		face.put(m.signalGreen, new THREE.SphereGeometry(0.038, 8, 6), [x, 0.03, 0.165]);
+		face.box(m.steelDark, [0.014, 0.05, 0.02], [x, 0.03, 0.2]);
 	}
-	group.add(body.build());
-	const tail = new THREE.Group();
-	tail.add(new Kit().pipe(m.fur, [[0, 0, 0], [0.22, 0.03, -0.08], [0.42, 0.16, -0.06], [0.46, 0.38, 0]], 0.05, 12, 6).build());
-	tail.position.set(0.1, 0.08, -0.22);
-	group.add(tail);
+	const head = part(face);
+	const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([side, front]) => ({
+		side,
+		front: front > 0,
+		// Diagonal pairs step together.
+		phase: side * front > 0 ? 0 : Math.PI,
+		leg: part(new Kit().cyl(m.fur, 0.065, 0.045, CAT_LEG, [0, -CAT_LEG / 2, 0], 8).put(m.paper, new THREE.SphereGeometry(0.066, 8, 6), [0, -CAT_LEG, 0.02])),
+	}));
+	const tail = part(new Kit().pipe(m.fur, [[0, 0, 0], [0.22, 0.03, -0.08], [0.42, 0.16, -0.06], [0.46, 0.38, 0]], 0.05, 12, 6).put(m.fur, new THREE.SphereGeometry(0.05, 8, 6), [0.46, 0.38, 0]));
 	group.scale.setScalar(1.35);
-	return { group, tail };
+
+	const mix = THREE.MathUtils.lerp;
+	return {
+		group,
+		/** `up` goes from sitting to standing, `reach` is how far the legs swing. */
+		pose(elapsed: number, up: number, stride: number, reach: number) {
+			torso.position.set(0, mix(0.3, 0.46, up) + Math.abs(Math.sin(stride)) * reach * 0.04, mix(-0.05, -0.03, up));
+			torso.rotation.x = up * 1.45;
+			torso.scale.set(mix(1, 0.78, up), mix(1, 1.12, up), mix(1, 0.74, up));
+			head.position.set(0, mix(0.72, 0.74, up) + Math.sin(stride * 2) * reach * 0.02, mix(0.1, 0.4, up));
+			for (const { leg, side, front, phase } of legs) {
+				const swing = stride + phase;
+				if (front) leg.position.set(side * mix(0.08, 0.11, up), 0.4, mix(0.18, 0.2, up));
+				else leg.position.set(side * mix(0.18, 0.11, up), mix(0.08, 0.4, up), mix(-0.22, -0.27, up));
+				leg.rotation.x = (front ? 0 : mix(-1.5, 0, up)) - Math.sin(swing) * reach;
+				// The paw comes off the ground on its way forward.
+				leg.scale.y = 1 - Math.max(0, Math.cos(swing)) * Math.min(1, reach * 2) * 0.22;
+			}
+			tail.position.set(mix(0.1, 0, up), mix(0.08, 0.5, up), mix(-0.22, -0.34, up));
+			tail.rotation.y = (up * Math.PI) / 2 + Math.sin(elapsed * 1.8) * mix(0.5, 0.25, up);
+		},
+	};
 }
 
 /** What the people and the cat need to know about the visitor. */
@@ -164,7 +199,7 @@ export interface Visitor {
 	y: number;
 	z: number;
 	talking: number | null;
-	cat: { x: number; y: number; z: number; turn: number; moving: number };
+	cat: { x: number; y: number; z: number; turn: number; pace: number; stride: number; reach: number };
 }
 
 /** Everyone and everything that lives at the works. */
@@ -242,6 +277,8 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	group.add(permon);
 
 	const cat = buildCat(m);
+	const standing = new Smooth(0, 0.16);
+	let rested = 9;
 	group.add(cat.group);
 	const hearts = Array.from({ length: 5 }, (_, i) => {
 		const heart = new Kit()
@@ -339,7 +376,7 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 
 			// The cat is always somewhere near whatever you are looking at.
 			const i = stop?.index ?? 0;
-			if (visitor) cat.group.position.set(visitor.cat.x, visitor.cat.y + Math.abs(Math.sin(elapsed * 11)) * 0.16 * visitor.cat.moving, visitor.cat.z);
+			if (visitor) cat.group.position.set(visitor.cat.x, visitor.cat.y, visitor.cat.z);
 			else if (!stop) cat.group.position.set(train.position.x + 4.9, 4.07, TRACK_Z);
 			else if (stop.section === "experience") cat.group.position.set(-3.55, LEVELS[i] + 0.13, 3.75);
 			else if (stop.section === "projects") cat.group.position.set(TRAIN_X + WAGON_X[i] - 3, 1.15, TRACK_Z + 0.35);
@@ -348,7 +385,10 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 			const hop = since.cat < 0.7 ? Math.sin((since.cat / 0.7) * Math.PI) : 0;
 			cat.group.position.y += hop * (visitor ? 0.12 : 0.8);
 			cat.group.rotation.y = (visitor?.cat.turn ?? 0.2) + (since.cat < 0.7 && !visitor ? since.cat * 8.98 : 0);
-			cat.tail.rotation.y = Math.sin(elapsed * 1.8) * 0.5;
+			// She sits down again once she has been still for a moment, or right away to be petted.
+			rested = visitor && visitor.cat.pace > 0.3 ? 0 : rested + dt;
+			const up = standing.to(visitor && rested < 1.2 && since.cat > 1.3 ? 1 : 0, dt);
+			cat.pose(elapsed, up, visitor?.cat.stride ?? 0, (visitor?.cat.reach ?? 0) * up);
 			hearts.forEach((heart, h) => {
 				const t = since.cat - h * 0.16;
 				heart.visible = t > 0 && t < 1.7;

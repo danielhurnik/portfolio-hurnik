@@ -43,12 +43,13 @@ export const translations = {
           company: "Self-employed",
           meta: "Remote · Project-based",
           period: "Aug 2025 – Present",
-          skills: ["React", "Next.js", "TypeScript", "Node.js", "Supabase", "Tailwind CSS", "SaaS", "E-commerce"],
+          skills: ["React", "Next.js", "TypeScript", "Node.js", "Express", "Prisma", "PostgreSQL", "Supabase", "Tailwind CSS"],
           advancements: ["End-to-end project ownership", "Client communication", "Scoping and estimation"],
-          description: `- Project-based work for companies alongside my main role, across both frontend and backend
-- Projects ranging from data-heavy SaaS platforms and e-commerce systems down to smaller SPAs
-- Full ownership of a delivery: scoping, build, deployment and handover
-- Active use of AI in the workflow to automate routine work and shorten the path from idea to shipped feature`,
+          description: `- Main clients so far: Daddy's Garage and SVX, alongside my main job
+- Daddy's Garage, in progress: a complete redesign for a seller of premium and sports cars, with a blog and an admin where the client manages cars, articles and texts
+- It runs on React, Express and PostgreSQL, sends pages with their data straight from the server, and brings over 65 articles from the old WordPress site
+- SVX: work on the company's administration system
+- I take a project from the first conversation and estimate through to deployment and handover`,
         },
         {
           title: "Frontend Developer",
@@ -165,7 +166,7 @@ export const translations = {
           points: [
             "Expired meetups and their chats are deleted within minutes",
             "The database never stores where a user is, only the venue",
-            "269 automated database checks, plus a demo that runs without a backend",
+            "Tested with ten people tapping Join on the last five seats at the same instant: exactly five get in",
           ],
         },
         {
@@ -307,12 +308,13 @@ export const translations = {
           company: "Samostatná výdělečná činnost",
           meta: "Na dálku · Projektově",
           period: "Srpen 2025 – Současnost",
-          skills: ["React", "Next.js", "TypeScript", "Node.js", "Supabase", "Tailwind CSS", "SaaS", "E-commerce"],
+          skills: ["React", "Next.js", "TypeScript", "Node.js", "Express", "Prisma", "PostgreSQL", "Supabase", "Tailwind CSS"],
           advancements: ["Kompletní vedení projektů", "Komunikace s klienty", "Scoping a odhady"],
-          description: `- Projektová spolupráce s firmami vedle hlavního úvazku, na frontendu i backendu
-- Projekty od datově náročných SaaS platforem a e-commerce systémů až po menší SPA
-- Kompletní odpovědnost za dodávku: scoping, vývoj, nasazení a předání
-- Aktivní zapojení AI do workflow pro automatizaci rutiny a zkrácení cesty od nápadu k hotové funkci`,
+          description: `- Hlavní klienti jsou zatím Daddy's Garage a SVX, vedle mé hlavní práce
+- Daddy's Garage, ve vývoji: kompletní redesign webu pro prodejce prémiových a sportovních aut, s blogem a administrací, kde si klient spravuje auta, články i texty
+- Běží na Reactu, Expressu a PostgreSQL, stránky posílá ze serveru rovnou s daty a převádí 65 článků ze starého WordPressu
+- SVX: práce na administračním systému firmy
+- Projekt vedu od prvního rozhovoru a odhadu až po nasazení a předání`,
         },
         {
           title: "Frontend Developer",
@@ -429,7 +431,7 @@ export const translations = {
           points: [
             "Prošlá setkání i jejich chaty se během pár minut smažou",
             "Databáze nikdy neukládá polohu uživatele, jen místo setkání",
-            "269 automatických kontrol databáze a demo, které běží bez backendu",
+            "Vyzkoušeno na deseti lidech, kteří v jednu chvíli klepnou na posledních pět míst: dostane se jich přesně pět",
           ],
         },
         {

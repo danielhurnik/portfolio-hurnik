@@ -158,7 +158,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 	let rideDirection = 0;
 	let hop: { t: number; from: V3; to: V3; area: Area } | null = null;
 
-	const cat = { x: CAT_HOME.x, y: 0.1, z: CAT_HOME.z, turn: 0.2, moving: 0, following: false };
+	const cat = { x: CAT_HOME.x, y: 0.1, z: CAT_HOME.z, turn: 0.2, pace: 0, stride: 0, reach: 0, following: false };
 
 	/** The trolley runs up the inclined hoist and stops beside the top platform. */
 	const trolleyAt = (k: number): V3 => {
@@ -296,7 +296,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 
 	/** The cat keeps you company from behind, and gets out of the way when you walk at her. */
 	const updateCat = (dt: number) => {
-		cat.moving = 0;
+		cat.pace = 0;
 		if (petting > 0) {
 			// Comes close enough to be stroked.
 			const d = Math.hypot(cat.x - at.x, cat.z - at.z) || 1;
@@ -339,7 +339,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 		cat.z += (dz / d) * step;
 		if (area === "ground") pushOut(cat, BOXES, ROUNDS);
 		turnTo(Math.atan2(dx, dz), 10);
-		cat.moving = Math.min(1, d);
+		cat.pace = step / dt;
 	};
 
 	return {
@@ -493,6 +493,9 @@ export function createPlayer(m: Materials, calm: boolean) {
 			arm.rotation.set(0.42, 0.34, 0);
 
 			updateCat(dt);
+			// Longer and quicker steps the faster she goes, so her paws keep up with the ground.
+			cat.reach += (Math.min(1, cat.pace / 7) * 0.45 + (cat.pace > 0.3 ? 0.35 : 0) - cat.reach) * Math.min(1, dt * 10);
+			cat.stride += Math.min(26, (cat.pace * Math.PI) / (0.94 * Math.sin(Math.max(0.35, cat.reach)))) * dt;
 			action = errand ? null : findAction(night);
 			marker.visible = action !== null;
 			if (action) {
