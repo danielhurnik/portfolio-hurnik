@@ -4,8 +4,8 @@ import { buildDeskMat, MAT } from "./deskMat";
 import { buildDrinks } from "./drinks";
 import { buildKeyboard, buildMouse } from "./keyboard";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
-import { HEADFRAME_X, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
-import { buildVisitorProps, DUCK } from "./player";
+import { HEADFRAME_X, LEVELS, person, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
+import { buildVisitorProps, DUCK, TALKERS } from "./player";
 import type { Stop } from "./world";
 
 export type Egg = "cat" | "duck" | "permon" | "whistle" | "ufo";
@@ -28,6 +28,8 @@ const DART = 0.95;
 const PAUSE = 0.35;
 const ARRIVAL = (UFO_ROUTE.length - 1) * (DART + PAUSE) - PAUSE;
 const DEPARTURE = 1.4;
+/** How long they wave back before they go. */
+const GREETING = 1.9;
 
 /** A worker with moving arms and legs. Faces +z. */
 function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Material, backpack?: THREE.Material) {
@@ -86,6 +88,13 @@ function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Materia
 			arms[0].rotation.set(-swing - work * (lift + Math.sin(time * 13) * tap * (1 - mouse)), work * sit * (0.28 - mouse * (0.4 + Math.sin(time * 2.6) * 0.035)), 0, "YXZ");
 			arms[1].rotation.set(swing - work * (lift + Math.cos(time * 11) * tap), work * sit * -0.28, 0, "YXZ");
 			group.position.y += Math.abs(Math.sin(time * 9)) * 0.05 * stride - sit * 0.4;
+		},
+		/** Raises an arm above the head and waves it. Goes after `pose`. */
+		wave(time: number, amount: number) {
+			arms[0].rotation.x *= 1 - amount;
+			// The shoulder comes along, so the sleeve stays on the body.
+			arms[0].position.set(-0.34 + amount * 0.14, 1.46 - amount * 0.04, 0);
+			arms[0].rotation.z = -amount * (2.6 + Math.sin(time * 10) * 0.32);
 		},
 	};
 }
@@ -295,6 +304,21 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	const decor = buildDecor(m);
 	group.add(decor.group);
 
+	// Those who say hi, and wave back.
+	const talkers = TALKERS.map(([x, z, turn], i) => {
+		const worker = buildWorker(m, i === 3 ? m.teal : m.hivis, m.yellow);
+		worker.group.position.set(x, 0.1, z);
+		worker.group.rotation.y = turn;
+		group.add(worker.group);
+		return worker;
+	});
+	const greeted = { index: -1, since: 99 };
+	// From afar nobody sees them move, so there they are a single piece.
+	const figures = new Kit();
+	TALKERS.forEach(([x, z, turn], i) => person(figures, m, i === 3 ? m.teal : m.hivis, [x, 0.1, z], turn));
+	const standIns = figures.build();
+	group.add(standIns);
+
 	// Someone doing the rounds, and a forklift that never stops.
 	const walker = buildWorker(m, m.hivis, m.yellow);
 	group.add(walker.group);
@@ -395,6 +419,24 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(halo), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
 	ufo.add(glow);
 	group.add(ufo);
+	// Four corners that close in on them.
+	const frame = document.createElement("canvas");
+	frame.width = frame.height = 256;
+	const pen = frame.getContext("2d");
+	if (pen) {
+		Object.assign(pen, { strokeStyle: "#ffc21f", lineWidth: 12, lineCap: "round", lineJoin: "round" });
+		for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+			pen.setTransform(x, 0, 0, y, 128, 128);
+			pen.beginPath();
+			pen.moveTo(-116, -62);
+			pen.lineTo(-116, -116);
+			pen.lineTo(-62, -116);
+			pen.stroke();
+		}
+	}
+	const aim = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(frame), depthTest: false, depthWrite: false, transparent: true, fog: false }));
+	aim.visible = false;
+	group.add(aim);
 	group.add(kit.build());
 
 	// State
@@ -414,7 +456,7 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 		} else {
 			trip.flown += calm < 1 ? 0 : dt;
 			// They leave at dawn, and in a hurry when spotted.
-			if (trip.left < 0 && (!dark || since.ufo < 9)) trip.left = 0;
+			if (trip.left < 0 && (!dark || (since.ufo < 9 && since.ufo > GREETING))) trip.left = 0;
 			if (trip.left >= 0) trip.left += dt;
 			if (trip.left > (calm < 1 ? 0 : DEPARTURE)) Object.assign(trip, { wait: 0.6, here: false });
 		}
@@ -440,6 +482,8 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 		const sway = 1 - away;
 		ufo.position.set(x + Math.sin(settled * 0.21) * 6 * sway, y + (Math.sin(settled * 0.9) * 0.8 * drift - rock * 1.1) * sway, z);
 		ufo.rotation.set(Math.sin(elapsed * 0.6) * 0.09, 0, lean + rock * 0.22 + (0.12 + Math.sin(elapsed * 0.47) * 0.1) * drift);
+		// Waved at, they wave back with the whole ship.
+		if (calm === 1 && since.ufo < GREETING) ufo.rotation.z += Math.sin(since.ufo * 10) * 0.42 * Math.sin((since.ufo / GREETING) * Math.PI);
 		ring.rotation.y = elapsed * 1.4 + trip.flown * 2;
 		// The further away, the stronger the light. It is drawn out while the UFO darts.
 		const far = 1 - size;
@@ -463,6 +507,10 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 		] as { egg: Egg; parent: THREE.Object3D; size: V3; at: V3 }[],
 		react(egg: Egg) {
 			since[egg] = 0;
+		},
+		/** Someone was greeted: they turn to the visitor and wave back. */
+		greet(index: number) {
+			Object.assign(greeted, { index, since: 0 });
 		},
 		/** Moves everyone and returns the height of the lift. */
 		update(elapsed: number, dt: number, stop: Stop, night: number, visitor: Visitor | null) {
@@ -501,6 +549,20 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 				const base = LEVELS[[2, 2, 3, 3][i]] + 0.13;
 				worker.group.position.y = base;
 				worker.pose(elapsed * 0.6 + i * 1.7, 0, 0.35 + 0.35 * Math.sin(elapsed * 0.7 + i * 2));
+			});
+			greeted.since += dt;
+			standIns.visible = visitor === null;
+			talkers.forEach((worker, i) => {
+				worker.group.visible = visitor !== null;
+				if (!visitor) return;
+				const [x, z, turn] = TALKERS[i];
+				const busy = greeted.index === i && greeted.since < 5;
+				const facing = busy ? Math.atan2(visitor.x - x, visitor.z - z) : turn;
+				worker.group.rotation.y += (THREE.MathUtils.euclideanModulo(facing - worker.group.rotation.y + Math.PI, Math.PI * 2) - Math.PI) * (1 - Math.exp(-dt * 7));
+				worker.group.position.y = 0.1;
+				worker.pose(elapsed + i * 2, 0, 0.06 + 0.04 * Math.sin(elapsed * 0.8 + i * 2));
+				const t = greeted.since;
+				worker.wave(calm === 1 ? t : 0, busy ? THREE.MathUtils.smoothstep(t, 0.25, 0.6) * (1 - THREE.MathUtils.smoothstep(t, 2.1, 2.5)) : 0);
 			});
 			const round = (elapsed * 0.045) % 2;
 			const out = round < 1;
@@ -550,10 +612,18 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 			});
 
 			moveUfo(elapsed, dt, night > 0.6);
+			aim.visible = ufo.visible && visitor !== null && since.ufo < GREETING + 0.7;
+			if (aim.visible) {
+				const locked = calm === 1 ? THREE.MathUtils.smoothstep(since.ufo, 0.1, 0.55) : 1;
+				aim.position.copy(ufo.position);
+				aim.scale.setScalar((20 - 11.5 * locked) * Math.max(0.12, ufo.scale.x));
+				aim.material.rotation = (1 - locked) * 0.9;
+				aim.material.opacity = Math.min(1, since.ufo * 5) * (1 - THREE.MathUtils.smoothstep(since.ufo, GREETING + 0.3, GREETING + 0.7));
+			}
 			return y;
 		},
 		ufo,
 		/** Whether the visitors have arrived and can be waved at. */
-		ufoHovers: () => ufoTrip.here && ufoTrip.left < 0 && ufoTrip.flown > ARRIVAL,
+		ufoHovers: () => ufoTrip.here && ufoTrip.left < 0 && ufoTrip.flown > ARRIVAL && since.ufo > 9,
 	};
 }

@@ -1,9 +1,10 @@
 import * as THREE from "three";
-import { Kit, type Materials, Smooth, type V3 } from "./kit";
+import { createHands } from "./hands";
+import { type Kit, type Materials, Smooth, type V3 } from "./kit";
 import { type Egg, SPOT } from "./life";
 import { FURNITURE } from "./decor";
 import { PANEL } from "./floors";
-import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LANDING, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
+import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LANDING, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, trolleyAt, WAGON_X } from "./models";
 import { POST_COLLIDERS } from "./signposts";
 import type { Section, Stop } from "./world";
 
@@ -31,6 +32,11 @@ const CAGE_BACK = 2.85;
 export const KIOSK: [number, number] = [32.6, 17.6];
 export const PHONE: [number, number] = [-18.4, 5.5];
 export const DUCK: [number, number] = [2.9, 5.25];
+/** Where the receiver hangs, and where its cord comes out. */
+const HOOK: V3 = [PHONE[0] - 0.12, 1.5, PHONE[1] - 0.2];
+const CORD: V3 = [PHONE[0] + 0.12, 1.2, PHONE[1] - 0.26];
+/** The top sheet on the counter of the gatehouse. */
+const PAPERS: V3 = [KIOSK[0] + 0.24, 1.24, KIOSK[1] + 1.3];
 /** People who have something to say. */
 export const TALKERS: [number, number, number][] = [[23.3, 19.6, -0.3], [-1.7, 7.1, 0.6], [16.8, 5.2, 0.2], [-25.6, 5.6, 0.3]];
 
@@ -121,7 +127,8 @@ export function buildVisitorProps(m: Materials, kit: Kit) {
 	for (const x of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) kit.box(m.signalRed, [0.12, 2.4, 0.12], [x, 1.3, z]);
 	for (const [w, d, x, z] of [[0.9, 0.04, 0, -0.5], [0.04, 0.9, -0.5, 0], [0.04, 0.9, 0.5, 0]]) kit.box(m.lamp, [w, 2, d], [x, 1.4, z]);
 	kit.box(m.steelDark, [0.4, 0.6, 0.2], [0, 1.45, -0.36]);
-	kit.beam(m.paper, [-0.12, 1.3, -0.22], [-0.12, 1.65, -0.22], 0.07);
+	for (const y of [1.42, 1.58]) kit.box(m.coal, [0.09, 0.03, 0.05], [-0.12, y, -0.24]);
+	for (let i = 0; i < 12; i++) kit.box(m.paper, [0.035, 0.035, 0.012], [0.03 + (i % 3) * 0.05, 1.62 - Math.floor(i / 3) * 0.05, -0.255]);
 
 	// The barrel the duck sits on.
 	kit.place(DUCK[0], LEVELS[2] + 0.13, DUCK[1]);
@@ -142,9 +149,8 @@ export function buildVisitorProps(m: Materials, kit: Kit) {
 export function createPlayer(m: Materials, calm: boolean) {
 	const marker = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.34, 4).rotateX(Math.PI), m.markerGlow);
 	marker.visible = false;
-	// Your own arm, for petting.
-	const arm = new Kit().box(m.gold, [0.13, 0.13, 1.1], [0, 0, 0.58]).box(m.paper, [0.135, 0.135, 0.05], [0, 0, 0.08]).box(m.skin, [0.12, 0.06, 0.2], [0, -0.01, -0.06]).box(m.skin, [0.04, 0.05, 0.1], [-0.075, -0.01, -0.02], [0, 0.5, 0]).build(false);
-	arm.visible = false;
+	const hands = createHands(m, { cradle: HOOK, socket: CORD });
+	const { poses } = hands;
 
 	type Area = "ground" | "lift" | "trolley" | number;
 	const at = { x: SPAWN.x, z: SPAWN.z };
@@ -162,6 +168,16 @@ export function createPlayer(m: Materials, calm: boolean) {
 	let bounce = 0;
 	let input = { x: 0, y: 0, run: false, turn: 0 };
 	let errand: { x: number; z: number } | null = null;
+	/** A few steps to something within reach, around whatever is in the way. */
+	let approach: { via: { x: number; z: number }[]; left: number; then: () => void } | null = null;
+	/** The receiver is off the hook, or about to be. */
+	let calling = false;
+	/** A CV is in the hand until it has been read. */
+	let reading = false;
+	/** The floor whose button is about to be pressed. */
+	let pressing: number | null = null;
+	/** Someone far away the eyes stay on, for this long. */
+	let lock: { on: () => THREE.Vector3; left: number; firm: number } | null = null;
 	let petting = 0;
 	let action: { act: Action; at: V3 } | null = null;
 
@@ -175,11 +191,8 @@ export function createPlayer(m: Materials, calm: boolean) {
 
 	const cat = { x: CAT_HOME.x, y: 0.1, z: CAT_HOME.z, turn: 0.2, pace: 0, stride: 0, reach: 0, following: false };
 
-	/** The trolley runs up the inclined hoist and stops beside the top platform. */
-	const trolleyAt = (k: number): V3 => {
-		const c = 0.9 * THREE.MathUtils.smoothstep(k, 0, 1);
-		return [-14.1 + 10.3 * c, 1.2 + 16.7 * c, 2 - 1.5 * c];
-	};
+	/** The trolley stops beside the top platform. */
+	const rideAt = (k: number) => trolleyAt(0.922 * THREE.MathUtils.smoothstep(k, 0, 1));
 	const liftReady = (floor: number) => liftFloor === floor && Math.abs(lift.value - floorHeight(floor)) < 0.06;
 	const groundHeight = (x: number, z: number) => STEPS.reduce((h, step) => (inBox(x, z, step) ? Math.max(h, step[4]) : h), 0.08);
 	const colleagues: Record<number, Round[]> = {
@@ -204,7 +217,46 @@ export function createPlayer(m: Materials, calm: boolean) {
 		// Whichever side of the train you are on is the right one.
 		if (section === "projects") return { area: "ground", x, z: area !== "ground" || at.z > TRACK_Z ? 17.6 : i === 1 ? 10 : 7.4, at: [x, 2.6, TRACK_Z] };
 		if (section === "skills") return { area: "ground", x, z: 8.5, at: [x, 6.4, 0] };
-		return { area: "ground", x, z: PHONE[1] + 2.1, at: [x, 1.6, PHONE[1]] };
+		return { area: "ground", x, z: PHONE[1] + 1.6, at: [x, 1.6, PHONE[1]] };
+	};
+	/** Walks up to the front of a small building and then does something there. */
+	const stepUp = (to: { x: number; z: number }, halfWidth: number, then: () => void) => {
+		const aside = to.x + (at.x < to.x ? -1 : 1) * (halfWidth + 0.55);
+		const via = at.z > to.z - 0.35 ? [] : [{ x: aside, z: to.z }];
+		if (at.z < to.z - 1.4 && Math.abs(at.x - to.x) < halfWidth + 0.4) via.unshift({ x: aside, z: at.z });
+		via.push(to);
+		errand = via.shift()!;
+		approach = { via, left: 3, then };
+	};
+	const hook = new THREE.Vector3(...HOOK);
+	/** Takes the receiver off the hook and holds it until the call is over. */
+	const pickUp = (then?: () => void) => {
+		calling = true;
+		let near = false;
+		hands.play(
+			"left",
+			{ pose: () => poses.hook(true), time: 0.4, lean: hook },
+			{ pose: () => poses.hook(false), time: 0.12, lean: hook },
+			{ pose: poses.listen, time: 0.42, carry: "receiver", done: then },
+			{ pose: poses.listen, time: 0.01, carry: "receiver", until: () => !calling, done: () => {
+				near = Math.hypot(at.x - HOOK[0], at.z - HOOK[2]) < 2.4 && Math.hypot(input.x, input.y) === 0;
+			} },
+			{ pose: () => (near ? poses.hook(false) : poses.rest()), time: 0.42, get carry() {
+				return near ? ("receiver" as const) : undefined;
+			}, get lean() {
+				return near ? hook : undefined;
+			} },
+			{ pose: poses.rest, time: 0.3 },
+		);
+	};
+	/** Forgets whatever the hand and the eyes were about to do. */
+	const settle = () => {
+		approach = null;
+		calling = false;
+		reading = false;
+		pressing = null;
+		lock = null;
+		hands.drop();
 	};
 
 	const board = () => {
@@ -286,6 +338,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 			const ahead = d < 0.6 ? 1 : (-Math.sin(look.yaw) * dx - Math.cos(look.yaw) * dz) / d;
 			if (d < reach && ahead > 0.35) options.push({ act, at: point, score: d + (1 - ahead) * 5 + penalty });
 		};
+		if (hands.busy) return null;
 		if (area === "lift") {
 			if (!liftReady(liftFloor)) return null;
 			return { act: { kind: "lift", floor: liftFloor }, at: [LIFT.x, -9, LIFT.z] };
@@ -365,7 +418,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 
 	return {
 		marker,
-		arm,
+		hands,
 		look,
 		at,
 		cat,
@@ -378,15 +431,15 @@ export function createPlayer(m: Materials, calm: boolean) {
 		get action() {
 			return action?.act ?? null;
 		},
-		/** The floor the lift stands at or travels to. */
+		/** The floor the lift stands at or travels to, or whose button is being pressed. */
 		get liftFloor() {
-			return liftFloor;
+			return pressing ?? liftFloor;
 		},
 		get lift() {
 			return lift.value;
 		},
 		get trolley() {
-			return trolleyAt(ride);
+			return rideAt(ride);
 		},
 		get x() {
 			return at.x;
@@ -402,13 +455,14 @@ export function createPlayer(m: Materials, calm: boolean) {
 		see(camera: THREE.PerspectiveCamera) {
 			const bob = calm ? 0 : 1;
 			const beat = Math.sin(clock * 5.2) * 0.012;
-			camera.position.set(at.x, y + EYES + bob * (Math.abs(Math.sin(stride)) * 0.075 * bounce + beat) - petting * 0.25, at.z);
+			camera.position.set(at.x + hands.lean.x, y + EYES + bob * (Math.abs(Math.sin(stride)) * 0.075 * bounce + beat) - petting * 0.25, at.z + hands.lean.z);
 			camera.rotation.set(look.pitch + bob * beat * 0.5, look.yaw, bob * Math.sin(stride) * 0.007 * bounce, "YXZ");
 		},
 		turn(yaw: number, pitch: number) {
 			// A trembling hand doesn't stop a look at something.
-			if (gaze && (petting > 0 || Math.abs(yaw) + Math.abs(pitch) < 0.008)) return;
+			if (gaze && (petting > 0 || (lock && lock.firm > 0) || Math.abs(yaw) + Math.abs(pitch) < 0.008)) return;
 			gaze = null;
+			lock = null;
 			if (nod?.to === "buttons") nod = null;
 			look.yaw += yaw;
 			look.pitch = THREE.MathUtils.clamp(look.pitch + pitch, -1.2, 1.25);
@@ -421,16 +475,76 @@ export function createPlayer(m: Materials, calm: boolean) {
 			airborne = true;
 			vy = 7.6;
 		},
-		sendLift(floor: number) {
-			if (area === "lift" && liftReady(liftFloor) && floor !== liftFloor) {
-				liftFloor = floor;
-				nod = { to: "exit", left: 0.55 };
-				return true;
+		/** Puts a finger on a button of the lift, and off it goes. */
+		press(floor: number, button: () => THREE.Vector3, look: boolean, pressed: () => void) {
+			const ready = () => area === "lift" && liftReady(liftFloor) && floor !== liftFloor;
+			if (!ready() || hands.busy) return;
+			if (look) nod = { to: "buttons", left: 0.4 };
+			pressing = floor;
+			const pose = () => poses.press(button());
+			hands.play(
+				"right",
+				{ pose, time: 0.3, done: () => {
+					pressing = null;
+					if (!ready()) return;
+					liftFloor = floor;
+					nod = { to: "exit", left: 0.55 };
+					pressed();
+				} },
+				{ pose, time: 0.14 },
+				{ pose: poses.rest, time: 0.32 },
+			);
+		},
+		/** Waves at someone. Those far away are kept in sight. */
+		greet(who: () => THREE.Vector3, far = false) {
+			const pose = () => poses.wave(calm);
+			hands.play("right", { pose, time: 0.32 }, { pose, time: 1.35 }, { pose: poses.rest, time: 0.3 });
+			if (far) lock = { on: who, left: 3.1, firm: 1.9 };
+			else {
+				const { x, y: height, z } = who();
+				lookAt(x, height, z);
 			}
-			return false;
+		},
+		/** Goes to the telephone and picks it up. */
+		call(then: () => void) {
+			const stand = { x: PHONE[0], z: PHONE[1] + 1 };
+			calling = true;
+			stepUp(stand, 0.6, () => pickUp(then));
+			lookAt(HOOK[0] + 0.1, HOOK[1], HOOK[2], stand);
+		},
+		/** Takes a CV from the counter and holds it up. */
+		takeCv(then: () => void) {
+			const stand = { x: PAPERS[0], z: PAPERS[2] + 0.62 };
+			const spot = new THREE.Vector3(...PAPERS);
+			stepUp(stand, 1.6, () => {
+				reading = true;
+				hands.play(
+					"right",
+					{ pose: () => poses.take(spot), time: 0.42 },
+					{ pose: poses.read, time: 0.5, carry: "sheet", done: () => {
+						gaze = { yaw: 0, pitch: 0 };
+					} },
+					{ pose: poses.read, time: 0.25, carry: "sheet", done: then },
+					{ pose: poses.read, time: 0.01, carry: "sheet", until: () => !reading, done: () => {
+						errand = null;
+						level();
+					} },
+					{ pose: poses.rest, time: 0.4, carry: "sheet" },
+				);
+			});
+			lookAt(...PAPERS, stand);
+		},
+		/** The CV has been read. */
+		putDown() {
+			reading = false;
+		},
+		settle,
+		/** Moves the hand. Goes after the camera, which it is seen from. */
+		reach(dt: number, camera: THREE.PerspectiveCamera) {
+			hands.update(dt, camera, at);
 		},
 		rideTrolley(up: boolean) {
-			const [x, ty, z] = trolleyAt(up ? 0 : 1);
+			const [x, ty, z] = rideAt(up ? 0 : 1);
 			leap([x, ty + 0.35, z], "trolley");
 			rideDirection = up ? 1 : -1;
 			gaze = { yaw: up ? -Math.PI / 2 : Math.PI / 2, pitch: up ? 0.12 : -0.2 };
@@ -441,14 +555,22 @@ export function createPlayer(m: Materials, calm: boolean) {
 			const d = Math.hypot(cat.x - at.x, cat.z - at.z) || 1;
 			lookAt(at.x + ((cat.x - at.x) / d) * 1.3, cat.y + 1.25, at.z + ((cat.z - at.z) / d) * 1.3);
 			cat.turn = Math.atan2(at.x - cat.x, at.z - cat.z);
+			hands.play("right", { pose: poses.stroke, time: 0.25 }, { pose: poses.stroke, time: 0.8 }, { pose: poses.rest, time: 0.25 });
 		},
 		/** Walks, or jumps straight, to whatever the open panel is about. */
 		visit(stop: Stop, here = false) {
 			if (!stop && errand) level();
 			errand = null;
+			approach = null;
+			if (stop?.section !== "contact") {
+				// The hand hangs up on its own. Anything else it was doing is over.
+				if (stop && hands.busy) settle();
+				calling = false;
+			}
 			if (!stop) return;
 			const place = placeFor(stop);
-			if (here && area === place.area) {
+			if (stop.section === "contact" && !calling) pickUp();
+			else if (here && area === place.area && stop.section !== "contact") {
 				// Asked on the spot, so only the head turns.
 				errand = { x: at.x, z: at.z };
 				return lookAt(...place.at);
@@ -475,6 +597,28 @@ export function createPlayer(m: Materials, calm: boolean) {
 			clock += dt;
 			if (petting > 0 && petting <= dt) level();
 			petting = Math.max(0, petting - dt);
+			if (approach && errand) {
+				approach.left -= dt;
+				if (Math.hypot(errand.x - at.x, errand.z - at.z) < (approach.via.length ? 0.4 : 0.2) || approach.left <= 0) {
+					const next = approach.via.shift();
+					if (next) errand = next;
+					else {
+						const { then } = approach;
+						approach = null;
+						then();
+					}
+				}
+			}
+			if (lock) {
+				lock.left -= dt;
+				lock.firm -= dt;
+				const { x, y: height, z } = lock.on();
+				lookAt(x, height, z);
+				if (lock.left <= 0) {
+					lock = null;
+					level();
+				}
+			}
 			lift.to(floorHeight(liftFloor), dt);
 
 			if (hop) {
@@ -489,7 +633,7 @@ export function createPlayer(m: Materials, calm: boolean) {
 				}
 			} else if (area === "trolley") {
 				ride = THREE.MathUtils.clamp(ride + (rideDirection * dt) / 6.5, 0, 1);
-				const [x, ty, z] = trolleyAt(ride);
+				const [x, ty, z] = rideAt(ride);
 				Object.assign(at, { x, z });
 				y = ty + 0.35;
 				if (rideDirection > 0 && ride === 1) {
@@ -515,16 +659,14 @@ export function createPlayer(m: Materials, calm: boolean) {
 			if (input.turn) this.turn(-input.turn * dt * 2.1, 0);
 			if (gaze) {
 				const k = calm ? 1 : 1 - Math.exp(-dt * 5);
-				look.yaw += (THREE.MathUtils.euclideanModulo(gaze.yaw - look.yaw + Math.PI, Math.PI * 2) - Math.PI) * k;
+				const aside = THREE.MathUtils.euclideanModulo(gaze.yaw - look.yaw + Math.PI, Math.PI * 2) - Math.PI;
+				look.yaw += aside * k;
 				look.pitch += (gaze.pitch - look.pitch) * k;
-				if (!errand && petting === 0 && area !== "trolley" && Math.abs(gaze.pitch - look.pitch) < 0.01) gaze = null;
+				if (!errand && petting === 0 && area !== "trolley" && Math.abs(gaze.pitch - look.pitch) + Math.abs(aside) < 0.01) gaze = null;
 			}
 			const pace = airborne || hop || area === "trolley" ? 0 : Math.hypot(speed.x, speed.z);
 			stride += pace * dt * 1.9;
 			bounce += (Math.min(1, pace / 4) - bounce) * Math.min(1, dt * 9);
-			arm.visible = petting > 0;
-			arm.position.set(0.1, -0.75 + Math.min(1, petting * 4, (1.3 - petting) * 5) * 0.83, -1.02 + Math.sin(clock * 11) * 0.08);
-			arm.rotation.set(0.42, 0.34, 0);
 
 			updateCat(dt);
 			// Longer and quicker steps the faster she goes, so her paws keep up with the ground.

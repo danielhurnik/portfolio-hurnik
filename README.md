@@ -50,6 +50,7 @@ Other content sources:
 | 3D models (furnace, stoves, headframe, train) | `src/scene/models.ts` |
 | Camera stops, lighting, effects | `src/scene/world.ts` |
 | Walking, lift, trolley, prompts | `src/scene/player.ts` |
+| The visitor's own hand: pressing, waving, the phone, the CV | `src/scene/hands.ts` |
 | Signposts and where they point | `src/scene/signposts.ts` |
 | Workers, cat, easter eggs | `src/scene/life.ts` |
 | Game controls on screen | `src/components/Play.tsx` |
@@ -64,17 +65,17 @@ Projects with a demo can be tried inside the site, at `#projects/<number>/demo`.
 made-up data and an in-browser stand-in for its server. Sources and rebuild steps are in `demos/<name>/`.
 Blast Radius is shown from its own GitHub page.
 
-## Résumé PDFs
+## Résumé
 
-`public/resume-en.pdf` and `public/resume-cs.pdf` are generated, not hand-edited:
+`public/resume-en.pdf` and `public/resume-cs.pdf` are generated, not hand-edited. So are the `.html` versions next to
+them, which open inside the site at `#cv`:
 
 ```bash
 npm run cv
 ```
 
 Edit the content in `scripts/cv-data.mjs`, then re-run. The script renders an HTML
-template through Playwright's Chromium and prints it to A4. Set `CV_DEBUG_HTML=<dir>`
-to also dump the intermediate HTML for inspection.
+template through Playwright's Chromium and prints it to A4.
 
 The template deliberately uses Liberation Sans / Arial rather than a webfont: Google
 serves `latin` and `latin-ext` as separate subsets, and splitting Czech words across

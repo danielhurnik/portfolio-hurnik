@@ -36,7 +36,7 @@ export function nameOf(t: Copy, stop: Stop) {
 }
 
 const positionOf = (hash: string) => {
-	const [section, number = "1"] = hash.replace(/^#/, "").split("/");
+	const [section, number = "1"] = hash.replace(/^#/, "").replace(/\/cv$/, "").split("/");
 	const found = TOUR.findIndex((stop) => stop?.section === section && String(stop.index + 1) === number);
 	return Math.max(found, 0);
 };
@@ -66,6 +66,14 @@ const demoOf = (hash: string) => {
 export const useOpenDemo = () => useSyncExternalStore(subscribe, () => demoOf(window.location.hash));
 export const closeDemo = () => {
 	window.history.replaceState(null, "", window.location.hash.replace(/\/demo$/, ""));
+	window.dispatchEvent(new HashChangeEvent("hashchange"));
+};
+
+/** So does the CV, which opens on top of any stop. */
+export const cvHref = (stop: Stop) => (stop ? `${hrefFor(stop)}/cv` : "#cv");
+export const useOpenCv = () => useSyncExternalStore(subscribe, () => /^#(.+\/)?cv$/.test(window.location.hash));
+export const closeCv = () => {
+	window.history.replaceState(null, "", window.location.hash.replace(/\/?cv$/, ""));
 	window.dispatchEvent(new HashChangeEvent("hashchange"));
 };
 

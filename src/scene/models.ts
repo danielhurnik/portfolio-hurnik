@@ -16,6 +16,15 @@ export const LAMPS = { x: [-33, -25.5, -15, -7, 7, 14.5, 22, 29.5], z: 10.1 };
 export const TRAIN_X = 11;
 /** The part of the works that can be walked. */
 export const BOX = { left: -38, right: 38, back: -21, front: 22 };
+/** The rails of the inclined hoist lean by this much, and run slightly aside. */
+const TROLLEY = { slope: Math.atan2(18, Math.hypot(11.1, 1.6)), turn: Math.atan2(1.6, 11.1) };
+/** Where the trolley is, with its wheels on the rails: 0 is at the bottom and 1 at the very top. */
+export function trolleyAt(k: number): V3 {
+	const t = 0.04 + 0.925 * k;
+	// From the middle of the rail to the axles, square to the slope, and from there to the floor of the trolley.
+	const off = 0.13 + 0.25;
+	return [-14.5 + 11.1 * t - Math.sin(TROLLEY.slope) * off, 0.4 + 18 * t + Math.cos(TROLLEY.slope) * off - 0.45, 2 - 1.6 * t];
+}
 /** The painted walls around it. One closed ring with rounded corners, so nothing gives away where it ends. */
 export const WALLS = { left: -50, right: 50, back: -21, front: 44, top: 40, corner: 14 };
 /** Platforms reach further out at the front, leaving room to walk past the desks. */
@@ -193,7 +202,22 @@ export function buildFurnace(m: Materials) {
 
 	group.add(kit.build());
 
-	const skip = new Kit().box(m.yellow, [1.5, 0.12, 1.5], [0, 0.26, 0]).box(m.yellow, [1.5, 0.75, 0.1], [0, 0.6, 0.7]).box(m.yellow, [1.5, 0.75, 0.1], [0, 0.6, -0.7]).box(m.yellow, [0.1, 0.75, 1.5], [0.7, 0.6, 0]).box(m.yellow, [0.1, 0.75, 1.5], [-0.7, 0.6, 0]).cyl(m.steelDark, 0.26, 0.26, 1.9, [-0.45, 0.1, 0], 12, [Math.PI / 2, 0, 0]).cyl(m.steelDark, 0.26, 0.26, 1.9, [0.45, 0.1, 0], 12, [Math.PI / 2, 0, 0]).build();
+	// The trolley stays level between the rails. Its wheels sit one above the other on the slope.
+	const tub = new Kit().box(m.yellow, [1.4, 0.12, 1.4], [0, 0.26, 0]);
+	for (const side of [-1, 1]) {
+		tub.box(m.yellow, [1.4, 0.75, 0.1], [0, 0.6, side * 0.65]).box(m.yellow, [0.1, 0.75, 1.4], [side * 0.65, 0.6, 0]);
+		const [dx, dy] = [Math.cos(TROLLEY.slope) * 0.6, Math.sin(TROLLEY.slope) * 0.6];
+		tub.beam(m.steelDark, [-dx * 1.25, 0.45 - dy * 1.25, side * 0.725], [dx * 1.25, 0.45 + dy * 1.25, side * 0.725], 0.09);
+		for (const end of [-1, 1]) {
+			const [x, y] = [end * dx, 0.45 + end * dy];
+			tub.cyl(m.steel, 0.25, 0.25, 0.075, [x, y, side * 0.805], 24, [Math.PI / 2, 0, 0]);
+			// A wider rim on the inside keeps it on the rail.
+			tub.cyl(m.steelDark, 0.29, 0.29, 0.02, [x, y, side * 0.762], 24, [Math.PI / 2, 0, 0]);
+			tub.cyl(m.yellow, 0.07, 0.07, 0.1, [x, y, side * 0.81], 12, [Math.PI / 2, 0, 0]);
+		}
+	}
+	const skip = tub.build();
+	skip.rotation.y = TROLLEY.turn;
 	group.add(skip);
 
 	// An open cage with a lit ceiling, so you can see who is riding.
@@ -360,7 +384,7 @@ export function buildHeadframe(m: Materials) {
 }
 
 /** A small person, about two metres tall. */
-function person(kit: Kit, m: Materials, shirt: THREE.Material, [x, y, z]: V3, turn = 0, helmet = true) {
+export function person(kit: Kit, m: Materials, shirt: THREE.Material, [x, y, z]: V3, turn = 0, helmet = true) {
 	kit.box(m.steelDark, [0.34, 0.8, 0.26], [x, y + 0.4, z], [0, turn, 0]);
 	kit.cyl(shirt, 0.24, 0.3, 0.75, [x, y + 1.12, z], 7);
 	kit.put(m.skin, new THREE.IcosahedronGeometry(0.2, 2), [x, y + 1.66, z]);
@@ -697,8 +721,7 @@ export function buildDetails(m: Materials) {
 	}
 
 	// People at work.
-	const crew: [number, number, number, number][] = [[-1.7, 0.1, 7.1, 0.6], [2.9, 0.1, 6.8, -1.3], [-25.6, 0.1, 5.6, 0.3], [-24.5, 0.1, 6, -0.4], [16.8, 0.1, 5.2, 0.2], [24.9, 0.1, 5, 0.9], [23.3, 0.1, 19.6, -0.3]];
-	crew.forEach(([x, y, z, turn], i) => person(kit, m, i % 3 === 2 ? m.teal : m.hivis, [x, y, z], turn));
+	for (const [x, z, turn] of [[2.9, 6.8, -1.3], [-24.5, 6, -0.4], [24.9, 5, 0.9]]) person(kit, m, m.hivis, [x, 0.1, z], turn);
 	person(kit, m, m.hivis, [12.4, 11.45, 2.1]);
 
 	// Ladders up the stoves and the furnace frame.

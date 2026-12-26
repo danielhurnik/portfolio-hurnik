@@ -78,6 +78,10 @@ export function createFloorPanel(m: Materials, names: FloorNames) {
 		find(ray: THREE.Raycaster): number | null {
 			return (ray.intersectObjects(buttons, false)[0]?.object.userData.floor as number | undefined) ?? null;
 		},
+		/** Where the finger goes, off the writing. */
+		spot(floor: number) {
+			return buttons[floor].localToWorld(new THREE.Vector3(WIDTH * 0.36, 0, pushed[floor] > 0 ? 0 : 0.004));
+		},
 		press(floor: number) {
 			pushed[floor] = 0.3;
 		},

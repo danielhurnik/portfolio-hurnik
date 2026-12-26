@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>Daniel Hurník, CV</title>
+<base target="_blank">
+<style>
+  :root {
+    --ink: #16161a;
+    --body: #33333b;
+    --soft: #6b6b75;
+    --accent: #b45309;
+    --rule: #dcdcdc;
+  }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 12mm 14mm; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    /* One font covering Latin + Latin Extended-A in a single face. Split webfont
+       subsets (Google serves latin and latin-ext separately) fracture Czech words
+       across two faces, which mangles PDF text extraction for ATS parsers. */
+    font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.42;
+    color: var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header { margin-bottom: 11pt; }
+  h1 {
+    margin: 0;
+    font-size: 21pt;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .role {
+    margin: 1pt 0 6pt;
+    font-size: 10.5pt;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .contact { font-size: 8.4pt; color: var(--soft); }
+  .contact a { color: var(--soft); text-decoration: none; }
+  .sep { padding: 0 4pt; color: #c4c4c4; }
+
+  h2 {
+    margin: 0 0 5pt;
+    padding-bottom: 2.5pt;
+    border-bottom: 0.9pt solid var(--accent);
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  section { margin-bottom: 10pt; }
+  section:last-child { margin-bottom: 0; }
+
+  .profile { margin: 0; text-align: justify; }
+
+  .job { margin-bottom: 7.5pt; break-inside: avoid; }
+  .job:last-child { margin-bottom: 0; }
+  .job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10pt;
+  }
+  .job-role { font-size: 9.8pt; font-weight: 600; color: var(--ink); }
+  .job-company { font-weight: 500; color: var(--body); }
+  .job-period {
+    font-size: 8.4pt;
+    font-weight: 500;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .job-meta { font-size: 8pt; color: var(--soft); margin-top: 0.5pt; }
+
+  ul { margin: 3pt 0 0; padding: 0; list-style: none; }
+  li { position: relative; padding-left: 9pt; margin-bottom: 1.6pt; }
+  li::before {
+    content: "";
+    position: absolute;
+    left: 1pt;
+    top: 4.3pt;
+    width: 2.6pt;
+    height: 2.6pt;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .grid-row {
+    display: grid;
+    grid-template-columns: 88pt 1fr;
+    gap: 3pt 8pt;
+    margin-bottom: 2.4pt;
+  }
+  .grid-label { font-weight: 600; color: var(--ink); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10pt 20pt;
+  }
+  .lang-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8pt;
+    margin-bottom: 1.6pt;
+  }
+  .lang-name { font-weight: 600; color: var(--ink); }
+  .lang-level { color: var(--soft); }
+  .edu-school { font-weight: 600; color: var(--ink); }
+  .edu-period { color: var(--soft); font-size: 8.4pt; }
+
+  /* Read inside the site rather than printed. */
+  @media screen {
+    html { background: #fff; color-scheme: light; }
+    body { max-width: 210mm; margin: 0 auto; padding: 12mm 14mm; zoom: 1.2; }
+    .contact a:hover { text-decoration: underline; }
+    .contact a, .whole { display: inline-block; }
+  }
+  @media screen and (max-width: 700px) {
+    body { padding: 18px; font-size: 10.6pt; zoom: 1; }
+    .profile { text-align: left; }
+    .contact { font-size: 10pt; line-height: 1.9; }
+    .job-head { display: block; }
+    .job-period, .job-meta, .edu-period { font-size: 9.5pt; }
+    .grid-row, .two-col { grid-template-columns: 1fr; }
+    .grid-row { gap: 0; margin-bottom: 6pt; }
+    li::before { top: 5.4pt; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Daniel Hurník</h1>
+    <p class="role">Full-Stack Developer</p>
+    <div class="contact">
+      Ostrava, CZ<span class="sep">·</span><span class="whole">+420 608 400 842</span><span class="sep">·</span><a href="mailto:daniel.gurnik@gmail.com">daniel.gurnik@gmail.com</a>
+    </div>
+    <div class="contact" style="margin-top:1.5pt">
+      <a href="https://github.com/danielhurnik">github.com/danielhurnik</a><span class="sep">·</span><a href="https://www.linkedin.com/in/daniel-hurník-077b27231/">linkedin.com/in/daniel-hurník</a><span class="sep">·</span><a href="https://danielhurnik.github.io">danielhurnik.github.io</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Profil</h2>
+    <p class="profile">Full-stack vývojář s pětiletou praxí ve vývoji SaaS platforem a webových aplikací. React a TypeScript na frontendu, .NET a Node.js za ním, s AI nástroji zapojenými přímo do denního workflow. Zkušenosti z velkých greenfield týmů i z freelance projektů vedených od začátku do konce.</p>
+  </section>
+
+  <section>
+    <h2>Pracovní zkušenosti</h2>
+    <div class="job">
+      <div class="job-head">
+        <div>
+          <span class="job-role">AI-Powered Full-Stack Developer</span>
+          <span class="sep">·</span><span class="job-company">ITIXO</span>
+        </div>
+        <div class="job-period">Květen 2026 – Současnost</div>
+      </div>
+      <div class="job-meta">Ostrava · Hybridně · Na smlouvu</div>
+      <ul><li>Hlavní produkt: Screentix (screentix.cz), platforma, která z jednoho místa řídí obrazovky na konferencích, v obchodech, restauracích a kancelářích a mění je během pár sekund.</li><li>Screentix řídil přes 40 obrazovek na třídenní Update Conference v Praze, kam přišlo více než 1000 lidí.</li><li>Tým funguje jako startup: práce na backendu v C#/.NET s Entity Framework, frontendu v Reactu a TypeScriptu, datovém modelu i nasazení, s kódovacími agenty v denním použití.</li></ul>
+    </div><div class="job">
+      <div class="job-head">
+        <div>
+          <span class="job-role">Freelance Full-Stack Developer</span>
+          <span class="sep">·</span><span class="job-company">Samostatná výdělečná činnost</span>
+        </div>
+        <div class="job-period">Srpen 2025 – Současnost</div>
+      </div>
+      <div class="job-meta">Na dálku · Projektově</div>
+      <ul><li>Daddy's Garage (ve vývoji): kompletní redesign webu pro prodejce prémiových a sportovních aut, s blogem a administrací pro klienta. React, Express, Prisma, PostgreSQL.</li><li>SVX: kontraktní práce na administračním systému firmy, řešení konkrétních úkolů v jejich stávajícím kódu.</li><li>Kompletní odpovědnost za dodávku: scoping, vývoj, nasazení a předání.</li></ul>
+    </div><div class="job">
+      <div class="job-head">
+        <div>
+          <span class="job-role">Frontend Developer</span>
+          <span class="sep">·</span><span class="job-company">First Information Systems, s.r.o.</span>
+        </div>
+        <div class="job-period">Únor 2023 – Srpen 2025</div>
+      </div>
+      <div class="job-meta">Ostrava · Plný úvazek</div>
+      <ul><li>RSV.online: platforma pro řízení staveb od nabídky až po záruku, ve které řídí projekty pět z TOP 10 stavebních firem. Tým 5 FE a 5 BE, tři produkty.</li><li>Vývoj nové rozpočtové aplikace od nuly, kterou používají významní klienti včetně ČEZ a SKANSKA.</li><li>Migrace build systému z Webpacku na Vite a výrazné zrychlení buildů.</li><li>Vytvoření GitHub Action pro notifikace o pull requestech do Microsoft Teams.</li><li>Zavedení šablon pro hlášení chyb a testovacích postupů; mentoring junior QA testerů.</li></ul>
+    </div><div class="job">
+      <div class="job-head">
+        <div>
+          <span class="job-role">Frontend Developer</span>
+          <span class="sep">·</span><span class="job-company">Webdevel s.r.o.</span>
+        </div>
+        <div class="job-period">Listopad 2021 – Leden 2023</div>
+      </div>
+      <div class="job-meta">Ostrava · Plný úvazek</div>
+      <ul><li>Tvorba frontendu webových aplikací ve Vue.js podle návrhů, s částečným přesahem do Laravelu.</li><li>Správa běžících webů včetně hostingu, DNS, WordPressu a e-commerce platforem.</li><li>Účast na náboru zaměstnanců a přímá komunikace s klienty při sběru požadavků.</li></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dovednosti</h2>
+    <div class="grid-row"><div class="grid-label">Frontend</div><div>React, TypeScript, JavaScript, Next.js, Vue.js, Redux Toolkit, TanStack Query, Tailwind CSS, SASS, Material UI</div></div><div class="grid-row"><div class="grid-label">Backend a data</div><div>C#, .NET, Entity Framework, Node.js, Express.js, PostgreSQL, SQL Server, Prisma, Supabase, Neon, GraphQL, REST API</div></div><div class="grid-row"><div class="grid-label">AI a automatizace</div><div>Claude Code, Anthropic &amp; OpenAI API, MCP, RAG, orchestrace více AI agentů, Ollama, GitHub Copilot</div></div><div class="grid-row"><div class="grid-label">Nástroje</div><div>Vite, Webpack, Nx, Git, GitHub Actions, Vitest, Jest, Playwright, Docker, Jira</div></div>
+  </section>
+
+  <div class="two-col">
+    <section>
+      <h2>Jazyky</h2>
+      <div class="lang-row"><span class="lang-name">Čeština</span><span class="lang-level">Rodilý mluvčí</span></div><div class="lang-row"><span class="lang-name">Angličtina</span><span class="lang-level">Profesionální (C1)</span></div><div class="lang-row"><span class="lang-name">Ruština</span><span class="lang-level">Středně pokročilá (B1)</span></div>
+    </section>
+    <section>
+      <h2>Vzdělání</h2>
+      <div class="edu-school">Soukromé gymnázium a Střední odborná škola s.r.o.</div>
+      <div class="edu-period">2017 – 2021</div>
+    </section>
+  </div>
+</body>
+</html>

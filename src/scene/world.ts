@@ -11,7 +11,7 @@ import dayUrl from "./scenery/panorama-day.webp";
 import nightUrl from "./scenery/panorama-night.webp";
 import treesUrl from "./scenery/trees.webp";
 import yardUrl from "./scenery/yard.webp";
-import { type Action, createPlayer } from "./player";
+import { type Action, createPlayer, TALKERS } from "./player";
 import { createSignposts, type SignLanguage, type SignNames } from "./signposts";
 import {
 	buildDetails,
@@ -25,6 +25,7 @@ import {
 	STOVE_X,
 	TRACK_Z,
 	TRAIN_X,
+	trolleyAt,
 	WAGON_X,
 	WALLS,
 } from "./models";
@@ -49,6 +50,8 @@ interface WorldOptions {
 	/** Reports what the visitor can do where they stand. */
 	onAction: (action: Action | null) => void;
 	onTalk: (index: number) => void;
+	/** A CV was taken from the counter, and is then held up to be read. */
+	onTakeCv: () => void;
 	onCv: () => void;
 	/** Escape was pressed while the mouse was turning the view. */
 	onEscape: () => void;
@@ -239,8 +242,8 @@ export async function createWorld(options: WorldOptions) {
 	const [panorama, trees, grass, yard] = await pictures;
 	onProgress(0.45);
 	const surroundings = buildSurroundings(materials, { trees, grass, yard });
-	scene.add(furnace.group, stoves.group, headframe.group, train.group, surroundings.group, buildDetails(materials), life.group, player.marker, signposts.group, camera);
-	camera.add(player.arm);
+	scene.add(furnace.group, stoves.group, headframe.group, train.group, surroundings.group, buildDetails(materials), life.group, player.marker, signposts.group, player.hands.receiver, player.hands.cord, camera);
+	camera.add(player.hands.arm);
 	surroundings.front.visible = false;
 	await breathe();
 	const sky = createWalls(preparePanorama(panorama));
@@ -331,6 +334,7 @@ export async function createWorld(options: WorldOptions) {
 	let spin = 0;
 	let burstLeft = 0;
 	let running = true;
+	let resting = false;
 	let frame = 0;
 	let hovered: Section | null = null;
 	const pointer = new THREE.Vector2(0, 0);
@@ -418,20 +422,29 @@ export async function createWorld(options: WorldOptions) {
 		switch (action.kind) {
 			case "lift":
 				floor ??= aimed ?? undefined;
-				if (floor !== undefined && player.sendLift(floor)) floorPanel.press(floor);
+				if (floor !== undefined) player.press(floor, () => floorPanel.spot(floor!), floor !== aimed, () => floorPanel.press(floor!));
 				return;
 			case "trolley":
 				return player.rideTrolley(action.up);
 			case "egg":
 				if (action.egg === "cat") player.pet();
+				if (action.egg === "ufo") player.greet(() => life.ufo.position, true);
 				return findEgg(action.egg);
 			case "stop":
+				if (action.section === "contact")
+					return player.call(() => {
+						onTheSpot = true;
+						options.onPick("contact", 0);
+					});
 				onTheSpot = true;
 				return options.onPick(action.section, action.index);
 			case "talk":
+				player.greet(() => new THREE.Vector3(TALKERS[action.index][0], 1.8, TALKERS[action.index][1]));
+				life.greet(action.index);
 				return options.onTalk(action.index);
 			case "cv":
-				return options.onCv();
+				options.onTakeCv();
+				return player.takeCv(options.onCv);
 		}
 	};
 	/** The visitor asked for the next stop where they stand, rather than through the menu. */
@@ -457,7 +470,7 @@ export async function createWorld(options: WorldOptions) {
 		if (released && performance.now() - closedAt < 5000) setTimeout(resume, 60);
 	};
 	const resume = () => {
-		if (running && playing && !stop && !escapeDown) lock();
+		if (running && playing && !stop && !resting && !escapeDown) lock();
 	};
 	window.addEventListener("keydown", onEscapeKey, true);
 	window.addEventListener("keyup", onEscapeKey, true);
@@ -465,13 +478,13 @@ export async function createWorld(options: WorldOptions) {
 		Object.assign(drag, { active: false });
 		Object.assign(gazing, { yaw: 0, pitch: 0 });
 		if (locked()) {
-			if (!playing || stop) unlock();
+			if (!playing || stop || resting) unlock();
 			return;
 		}
 		// The browser keeps Escape to itself and just lets go of the mouse. Switching windows does that too, but shouldn't end the walk.
 		if (performance.now() - closedAt < 700) return;
 		setTimeout(() => {
-			if (running && playing && !stop && !locked() && document.hasFocus()) options.onEscape();
+			if (running && playing && !stop && !resting && !locked() && document.hasFocus()) options.onEscape();
 		}, 80);
 	};
 	document.addEventListener("pointerlockchange", onLock);
@@ -686,7 +699,7 @@ export async function createWorld(options: WorldOptions) {
 		furnace.liftMat.color.set("#ffd58a").multiplyScalar(0.9 + k * 0.5);
 		const climb = 0.5 - 0.5 * Math.cos(elapsed * 0.34);
 		if (playing) furnace.skip.position.set(...player.trolley);
-		else furnace.skip.position.set(-14.1 + 10.3 * climb, 1.2 + 16.7 * climb, 2 - 1.5 * climb);
+		else furnace.skip.position.set(...trolleyAt(climb));
 		const choosing = onFoot && player.action?.kind === "lift" ? player.action : null;
 		aimed = null;
 		if (choosing && mouse) {
@@ -782,13 +795,15 @@ export async function createWorld(options: WorldOptions) {
 			swing = 0;
 			surroundings.front.visible = false;
 		}
-		player.arm.visible &&= e > 0.9;
 		camera.fov = FOV + ((width < height ? 82 : 64) * zoom - FOV) * e;
 		camera.near = e > 0.5 ? 0.12 : 1;
 		const sx = cam.shiftX.to((insets.right - insets.left) / 2 / width, dt);
 		const sy = cam.shiftY.to((insets.bottom - insets.top) / 2 / height, dt);
 		camera.setViewOffset(width, height, sx * width, sy * height, width, height);
 		camera.updateMatrixWorld();
+		player.hands.cord.visible = playing;
+		if (playing) player.reach(dt, camera);
+		player.hands.arm.visible &&= e > 0.9;
 		above.position.copy(camera.position);
 		surroundings.faceCamera(e > 0.0005 ? camera.rotation.y : azimuth);
 		const flicker = reducedMotion ? 1 : 0.86 + 0.14 * Math.sin(elapsed * 9) * Math.sin(elapsed * 5.3);
@@ -819,7 +834,6 @@ export async function createWorld(options: WorldOptions) {
 		last = performance.now();
 		frame = requestAnimationFrame(step);
 	};
-	let resting = false;
 	const onVisibility = () => {
 		cancelAnimationFrame(frame);
 		if (!document.hidden && running && !resting) start();
@@ -919,7 +933,7 @@ export async function createWorld(options: WorldOptions) {
 			// Turning all the way round takes a little longer.
 			if (!reducedMotion) eyes.time = 0.5 + 0.3 * Math.min(1, Math.abs(Math.sin(player.look.yaw / 2)));
 			player.marker.visible = false;
-			player.arm.visible = false;
+			player.settle();
 			player.setInput(0, 0, false);
 			if (value) player.visit(stop);
 			if (value && !stop) lock();
@@ -948,6 +962,12 @@ export async function createWorld(options: WorldOptions) {
 		setResting(value: boolean) {
 			if (value === resting) return;
 			resting = value;
+			if (value) unlock();
+			else {
+				closedAt = performance.now();
+				player.putDown();
+				resume();
+			}
 			onVisibility();
 		},
 		setInsets(value: Insets) {
