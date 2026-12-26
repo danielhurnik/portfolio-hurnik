@@ -6,6 +6,10 @@ export const LEVELS = [16.4, 12.4, 8.4, 4.4];
 export const STOVE_X = [9.5, 13.7, 17.9, 22.1];
 export const HEADFRAME_X = -20;
 export const TRACK_Z = 12.5;
+export const LADLE_Z = 6.1;
+/** The walkway through the yard, from the level crossing to the phone box, and the lamps along it. */
+export const WALKWAY = { from: -17, to: 24.3, near: 9.7, far: 7.9 };
+export const LAMPS = { x: [-33, -25.5, -15, -7, 7, 14.5, 22, 29.5], z: 10.1 };
 /** Where the first wagon stands. */
 export const TRAIN_X = 11;
 /** The part of the works that can be walked. */
@@ -137,12 +141,12 @@ export function buildFurnace(m: Materials) {
 	kit.beam(m.steelDark, [-9, 0, 0.4], [-8.8, 9.5, 0.24], 0.26);
 	kit.beam(m.steelDark, [-9, 0, 2], [-8.8, 9.5, 2.12], 0.26);
 
-	// The tap: a runner of molten iron leading to a ladle.
-	kit.box(m.concrete, [1.7, 0.7, 6], [1, 0.75, 5.2]);
-	kit.box(m.molten, [0.62, 0.12, 6.1], [1, 1.12, 5.2]);
+	// The tap: a runner of molten iron leading to a ladle. Short enough to walk around.
+	kit.box(m.concrete, [1.7, 0.7, 3], [1, 0.75, 3.7]);
+	kit.box(m.molten, [0.62, 0.12, 3.1], [1, 1.12, 3.7]);
 	kit.box(m.molten, [0.9, 0.9, 0.2], [1, 1.5, 2.35]);
-	kit.cyl(m.steelDark, 1.25, 0.95, 1.5, [1, 0.85, 9.1], 14);
-	kit.cyl(m.molten, 1.05, 1.05, 0.08, [1, 1.58, 9.1], 14);
+	kit.cyl(m.steelDark, 1.25, 0.95, 1.5, [1, 0.85, LADLE_Z], 14);
+	kit.cyl(m.molten, 1.05, 1.05, 0.08, [1, 1.58, LADLE_Z], 14);
 
 	group.add(kit.build());
 
@@ -621,23 +625,28 @@ export function buildDetails(m: Materials) {
 	const group = new THREE.Group();
 	const kit = new Kit();
 
-	for (const x of [-33, -25.5, -15, -7, 7, 14.5, 22, 29.5]) {
-		kit.cyl(m.steelDark, 0.07, 0.11, 4.6, [x, 2.3, 9.1], 6);
-		kit.beam(m.steelDark, [x, 4.55, 9.1], [x, 4.75, 9.9], 0.09);
-		kit.box(m.lamp, [0.34, 0.14, 0.6], [x, 4.7, 10]);
+	for (const x of LAMPS.x) {
+		kit.cyl(m.steelDark, 0.07, 0.11, 4.6, [x, 2.3, LAMPS.z], 6);
+		kit.beam(m.steelDark, [x, 4.55, LAMPS.z], [x, 4.75, LAMPS.z - 0.8], 0.09);
+		kit.box(m.lamp, [0.34, 0.14, 0.6], [x, 4.7, LAMPS.z - 0.9]);
 	}
+
+	// Painted lines keep the way through the yard clear.
+	const { from, to, near, far } = WALKWAY;
+	for (const z of [near, far]) kit.box(m.yellow, [to - from, 0.02, 0.13], [(from + to) / 2, 0.085, z]);
+	for (let x = from + 1; x < to; x += 1.8) kit.box(m.paper, [0.5, 0.02, 0.1], [x, 0.085, (near + far) / 2]);
 
 	// Steel coils, hot ingots, barrels and pallets.
 	for (const [x, y, z] of [[32.3, 0.85, 5.8], [34.1, 0.85, 5.8], [35.9, 0.85, 5.8], [33.2, 2.35, 5.8], [35, 2.35, 5.8]]) {
 		kit.put(m.concrete, new THREE.TorusGeometry(0.58, 0.28, 8, 18), [x, y, z - 0.35]);
 		kit.put(m.concrete, new THREE.TorusGeometry(0.58, 0.28, 8, 18), [x, y, z + 0.1]);
 	}
-	for (let i = 0; i < 5; i++) kit.box(i < 3 ? m.molten : m.rustDark, [0.55, 0.4, 1.7], [3.6 + i * 0.95, 0.36, 8.3]);
+	for (let i = 0; i < 5; i++) kit.box(i < 3 ? m.molten : m.rustDark, [0.55, 0.4, 1.7], i < 3 ? [-8.3 + i * 0.95, 0.3, 4.2] : [-7.83 + (i - 3) * 0.95, 0.7, 4.2]);
 	for (const [x, z, c] of [[-36, 5.6, 0], [-35.2, 5.9, 1], [-35.7, 6.4, 0], [-34.8, 5.3, 2], [-34.9, 6.7, 1]]) {
 		kit.cyl([m.teal, m.yellow, m.rust][c], 0.36, 0.36, 1, [x, 0.55, z], 12);
 		kit.cyl(m.steelDark, 0.38, 0.38, 0.06, [x, 0.75, z], 12);
 	}
-	for (const [x, z, n] of [[-27.5, 7, 3], [-29.6, 7.3, 2], [20.5, 7.2, 3]]) {
+	for (const [x, z, n] of [[-27.5, 7, 3], [-29.6, 7.3, 2], [20.5, 6.8, 3]]) {
 		for (let i = 0; i < n; i++) {
 			kit.box(m.wood, [1.6, 0.14, 1.4], [x, 0.16 + i * 0.95, z]);
 			for (const dx of [-0.4, 0.4]) kit.box(i % 2 ? m.cream : m.steel, [0.72, 0.74, 1.2], [x + dx, 0.6 + i * 0.95, z]);
@@ -645,7 +654,7 @@ export function buildDetails(m: Materials) {
 	}
 
 	// People at work.
-	const crew: [number, number, number, number][] = [[-1.6, 0.1, 9, 0.6], [3, 0.1, 9.9, -0.5], [-25.6, 0.1, 5.6, 0.3], [-24.5, 0.1, 6, -0.4], [16.8, 0.1, 5.2, 0.2], [24.9, 0.1, 5, 0.9], [23.3, 0.1, 19.6, -0.3]];
+	const crew: [number, number, number, number][] = [[-1.7, 0.1, 7.1, 0.6], [2.9, 0.1, 6.8, -1.3], [-25.6, 0.1, 5.6, 0.3], [-24.5, 0.1, 6, -0.4], [16.8, 0.1, 5.2, 0.2], [24.9, 0.1, 5, 0.9], [23.3, 0.1, 19.6, -0.3]];
 	crew.forEach(([x, y, z, turn], i) => person(kit, m, i % 3 === 2 ? m.teal : m.hivis, [x, y, z], turn));
 	person(kit, m, m.hivis, [12.4, 11.45, 2.1]);
 

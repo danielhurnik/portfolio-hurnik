@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { type Egg, SPOT } from "./life";
-import { BOX, HEADFRAME_X, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
+import { BOX, HEADFRAME_X, LADLE_Z, LAMPS, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { POST_COLLIDERS } from "./signposts";
 import type { Section, Stop } from "./world";
 
@@ -28,7 +28,7 @@ export const KIOSK: [number, number] = [32.6, 17.6];
 export const PHONE: [number, number] = [-18.4, 5.5];
 export const DUCK: [number, number] = [2.9, 5.25];
 /** People who have something to say. */
-export const TALKERS: [number, number, number][] = [[23.3, 19.6, -0.3], [-1.6, 9, 0.6], [16.8, 5.2, 0.2], [-25.6, 5.6, 0.3]];
+export const TALKERS: [number, number, number][] = [[23.3, 19.6, -0.3], [-1.7, 7.1, 0.6], [16.8, 5.2, 0.2], [-25.6, 5.6, 0.3]];
 
 type Box = [x0: number, x1: number, z0: number, z1: number];
 type Round = [x: number, z: number, radius: number];
@@ -36,26 +36,26 @@ type Round = [x: number, z: number, radius: number];
 const trainEnds = [TRAIN_X + WAGON_X[WAGON_X.length - 1] - 2.7, TRAIN_X + 9.3];
 /** What can't be walked through on the ground. */
 const BOXES: Box[] = [
-	[0.15, 1.85, 2.2, 8.2], [3.3, 7.8, 7.4, 9.2], [31.4, 36.8, 5, 6.4],
+	[0.15, 1.85, 2.2, 5.2], [-8.6, -6.1, 3.3, 5.1], [31.4, 36.8, 5, 6.4],
 	[-15.4, -12.7, 0.9, 3.1], [7.6, 24, -1.9, 2.5], [-36.2, -29.8, -3.2, 3.2],
 	[-21.2, -18.8, -1.2, 1.2], [-29.3, -27.4, -2.9, -2.1], [-29.3, -27.4, 2.1, 2.9],
 	[20.1, 36.9, -19, -10], [-36.9, -20.1, -19, -10],
-	[-30.4, -26.7, 6.3, 8.1], [19.7, 21.3, 6.5, 7.9], [27.1, 29.3, -2.6, 4.1],
+	[-30.4, -26.7, 6.3, 8.1], [19.7, 21.3, 6.1, 7.5], [27.1, 29.3, -2.6, 4.1],
 	[-36.4, -34.4, 5, 7.1], [trainEnds[0], trainEnds[1], 11.2, 13.8],
 	[KIOSK[0] - 1.6, KIOSK[0] + 1.6, KIOSK[1] - 1.3, KIOSK[1] + 1.1],
 	[PHONE[0] - 0.6, PHONE[0] + 0.6, PHONE[1] - 0.6, PHONE[1] + 0.6],
 	[-9.1, -6.9, 19.5, 20.3], [4.9, 7.1, 19.5, 20.3],
 ];
 const ROUNDS: Round[] = [
-	[0, 0, 3.55], [1, 9.1, 1.35], [-3.5, 3.5, 0.25], [3.5, 3.5, 0.25], [-3.5, -3.5, 0.25], [3.5, -3.5, 0.25],
+	[0, 0, 3.55], [1, LADLE_Z, 1.35], [-3.5, 3.5, 0.25], [3.5, 3.5, 0.25], [-3.5, -3.5, 0.25], [3.5, -3.5, 0.25],
 	[-7.2, -6, 2.1], [-9, 0.4, 0.25], [-9, 2, 0.25], [15.8, -7, 1.7], [-12.5, -14, 5.7],
 	[-22.3, 2.3, 0.35], [-17.7, 2.3, 0.35], [-22.3, -2.3, 0.35], [-17.7, -2.3, 0.35],
 	[3, -16, 1.6], [10, -16.5, 1.6], [17.4, -16, 1.6], [-4, -17, 1.6], [0.5, -10.4, 2.6],
 	[HEADFRAME_X + 0.9, 3.1, 0.3], [24, TRACK_Z + 3.1, 0.15], [30, TRACK_Z - 3.1, 0.15], [CAT_HOME.x, CAT_HOME.z, 0.01],
-	...[-33, -25.5, -15, -7, 7, 14.5, 22, 29.5].map((x): Round => [x, 9.1, 0.12]),
+	...LAMPS.x.map((x): Round => [x, LAMPS.z, 0.12]),
 	...TALKERS.map(([x, z]): Round => [x, z, 0.32]),
 	...POST_COLLIDERS,
-	[-24.5, 6, 0.32], [3, 9.9, 0.32], [24.9, 5, 0.32],
+	[-24.5, 6, 0.32], [2.9, 6.8, 0.32], [24.9, 5, 0.32],
 ];
 /** Low steps the visitor walks up onto, with their height. */
 const STEPS: [...Box, number][] = [
