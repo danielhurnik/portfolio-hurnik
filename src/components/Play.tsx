@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "
 import type { Copy } from "../i18n/translations";
 import type { Action } from "../scene/player";
 import type { World } from "../scene/world";
-import { moveTo, nameOf } from "../tour";
+import { floorNames, moveTo, nameOf } from "../tour";
 
 const DIRECTIONS: Record<string, [number, number]> = {
 	KeyW: [0, 1], KeyS: [0, -1], KeyA: [-1, 0], KeyD: [1, 0],
@@ -27,7 +27,7 @@ export default function Play({ t, world, action, reading, discovered, total, onL
 	const keys = useRef(new Set<string>());
 	const [knob, setKnob] = useState<[number, number]>([0, 0]);
 	const [moved, setMoved] = useState(false);
-	const floors = [...t.experience.positions.map((job) => job.company), game.ground];
+	const floors = floorNames(t);
 
 	useEffect(() => {
 		const held = keys.current;
@@ -123,14 +123,16 @@ export default function Play({ t, world, action, reading, discovered, total, onL
 			</div>
 			{!reading && (
 				<>
+					{action?.kind === "lift" && <span className="aim fine" aria-hidden="true" />}
 					<div className="prompt">
 						{action?.kind === "lift" ? (
-							<div className="floors" role="group" aria-label={game.lift}>
-								{floors.map((name, floor) => (
-									<button key={floor} type="button" disabled={floor === action.floor} onClick={() => world.current?.act(floor)}>
-										<kbd>{4 - floor}</kbd>{name}
-									</button>
-								))}
+							// Fingers tap the buttons in the cabin, which would be hidden behind a hint.
+							<div className="fine">
+								{action.aimed == null ? (
+									<p>{game.lift}</p>
+								) : (
+									<button type="button" onClick={() => world.current?.act()}><kbd>E</kbd>{4 - action.aimed} {floors[action.aimed]}</button>
+								)}
 							</div>
 						) : action ? (
 							<button type="button" onClick={() => world.current?.act()}><kbd>E</kbd>{describe(action)}</button>

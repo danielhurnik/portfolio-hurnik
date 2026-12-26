@@ -7,7 +7,7 @@ export type SignLanguage = "en" | "cs";
 
 /** Where to walk for each section: the lift, the train, the stoves and the phone box. */
 const GOALS: Record<Section, [x: number, z: number]> = {
-	experience: [5.3, 3],
+	experience: [5.45, 7],
 	projects: [2, 15.5],
 	skills: [15.8, 7],
 	contact: [-18.4, 6.5],

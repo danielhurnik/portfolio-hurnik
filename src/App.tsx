@@ -6,7 +6,7 @@ import { PROJECTS } from "./consts/Projects";
 import type { Egg } from "./scene/life";
 import type { Action } from "./scene/player";
 import type { Insets, Section, World } from "./scene/world";
-import { hrefFor, moveTo, SECTIONS, TOUR, useOpenDemo, useTourPosition } from "./tour";
+import { floorNames, hrefFor, moveTo, SECTIONS, TOUR, useOpenDemo, useTourPosition } from "./tour";
 import Demo from "./components/Demo";
 import Panel from "./components/Panel";
 import Play from "./components/Play";
@@ -17,6 +17,7 @@ type Toast = { egg: Egg } | { talk: number } | "cv" | "complete";
 /** Every stop of the tour and every easter egg can be discovered on foot. */
 const TOTAL = TOUR.length - 1 + EGG_COUNT;
 const SIGN_NAMES = { en: translations.en.sections, cs: translations.cs.sections };
+const FLOOR_NAMES = { en: floorNames(translations.en), cs: floorNames(translations.cs) };
 /** The first stop of every section. */
 const REHEARSED = SECTIONS.map((section) => TOUR.findIndex((stop) => stop?.section === section));
 const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -184,6 +185,7 @@ export default function App() {
 				night={night}
 				language={language}
 				names={SIGN_NAMES}
+				floors={FLOOR_NAMES}
 				insets={insets}
 				labels={labels}
 				worldRef={world}

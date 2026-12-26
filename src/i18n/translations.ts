@@ -163,7 +163,7 @@ export const translations = {
         },
         {
           title: "ThirdSpace",
-          description: "A mobile app that shows who is out nearby right now and wouldn't mind company. Drop a pin at a pub or a park, say when and how many, and let someone join. Afterwards it all disappears.",
+          description: "A mobile app that brings people together. My close friends say it's easier to find a relationship than friends these days, and I want to change that with this app. Drop a pin where you're heading, and someone nearby can join you.",
           points: [
             "Expired meetups and their chats are deleted within minutes",
             "The database never stores where a user is, only the venue",
@@ -172,7 +172,7 @@ export const translations = {
         },
         {
           title: "Hairpin",
-          description: "A racing game about Japanese mountain passes. Work a job, spend the money on your car, race another player's saved build down the mountain and climb the ladder.",
+          description: "An idle racing game about Japanese mountain passes. Work a job, spend the money on your car, race another player's saved build down the mountain and climb the ladder.",
           points: [
             "The Go server decides every race, price and reward, so the app cannot cheat",
             "Tests that attack the game's economy, including with simultaneous requests",
@@ -244,7 +244,9 @@ export const translations = {
       cv: "Take the CV",
       cvTaken: "Here you go, one CV. Hot off the furnace.",
       talk: "Say hi",
-      lift: "Choose a floor",
+      lift: "Look at a button to choose a floor",
+      /** On the buttons of the lift, in the order of the jobs. */
+      floors: ["ITIXO", "Self-employed", "FirstIS", "Webdevel"],
       ground: "Ground",
       trolleyUp: "Ride the trolley to the top",
       trolleyDown: "Ride the trolley down",
@@ -429,7 +431,7 @@ export const translations = {
         },
         {
           title: "ThirdSpace",
-          description: "Mobilní aplikace, která ukáže, kdo je zrovna poblízku venku a nevadila by mu společnost. Připíchnete špendlík k hospodě nebo parku, napíšete kdy a kolik lidí a někdo se přidá. Potom všechno zmizí.",
+          description: "Mobilní aplikace, která spojuje lidi. Podle mých blízkých kamarádů je dnes jednodušší najít si vztah než kamarády, a to chci touhle appkou změnit. Dáte na mapu špendlík, kam se chystáte, a někdo z okolí se k vám přidá.",
           points: [
             "Prošlá setkání i jejich chaty se během pár minut smažou",
             "Databáze nikdy neukládá polohu uživatele, jen místo setkání",
@@ -438,7 +440,7 @@ export const translations = {
         },
         {
           title: "Hairpin",
-          description: "Závodní hra o japonských horských silnicích. Vyděláte si v práci, peníze dáte do auta, pustíte se z hory proti uloženému autu jiného hráče a stoupáte žebříčkem.",
+          description: "Idle závodní hra o japonských horských silnicích. Vyděláte si v práci, peníze dáte do auta, pustíte se z hory proti uloženému autu jiného hráče a stoupáte žebříčkem.",
           points: [
             "O závodech, cenách i odměnách rozhoduje server v Go, takže aplikace nemůže podvádět",
             "Testy, které útočí na herní ekonomiku, i souběžnými požadavky",
@@ -510,7 +512,8 @@ export const translations = {
       cv: "Vzít si životopis",
       cvTaken: "Prosím, jeden životopis. Čerstvě z pece.",
       talk: "Pozdravit",
-      lift: "Vyberte patro",
+      lift: "Podívejte se na tlačítko patra",
+      floors: ["ITIXO", "OSVČ", "FirstIS", "Webdevel"],
       ground: "Přízemí",
       trolleyUp: "Vyjet vozíkem nahoru",
       trolleyDown: "Sjet vozíkem dolů",

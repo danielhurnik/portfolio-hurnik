@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { buildChair, buildDecor } from "./decor";
 import { Kit, type Materials, Smooth, type V3 } from "./kit";
 import { HEADFRAME_X, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
 import { buildVisitorProps, DUCK } from "./player";
@@ -13,36 +14,61 @@ const DESK: [number, number] = [-0.35, 3.45];
 const DESK_TURN = 1.12;
 export const SPOT: [number, number] = [DESK[0] + Math.sin(DESK_TURN) * 1.15, DESK[1] + Math.cos(DESK_TURN) * 1.15 - 0.2];
 
+/**
+ * The way of the visitors: x, y, z and size. The sky is painted on the walls of the yard, so
+ * they stay in front of those and look far away by being small. The last stop is where they hover.
+ */
+const UFO_ROUTE: [number, number, number, number][] = [[37, 19, -18.5, 0.05], [-17, 27, -19, 0.2], [32, 21, -18.5, 0.42], [24, 29, -9, 1]];
+/** Where they vanish to when they leave. */
+const UFO_AWAY = [-8, 38, -19, 0.03];
+const DART = 0.95;
+const PAUSE = 0.35;
+const ARRIVAL = (UFO_ROUTE.length - 1) * (DART + PAUSE) - PAUSE;
+const DEPARTURE = 1.4;
+
 /** A worker with moving arms and legs. Faces +z. */
 function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Material, backpack?: THREE.Material) {
 	const group = new THREE.Group();
-	const body = new Kit().cyl(jacket, 0.25, 0.3, 0.72, [0, 1.16, 0], 10).box(m.paper, [0.52, 0.07, 0.44], [0, 1.02, 0]);
+	const body = new Kit().cyl(jacket, 0.25, 0.3, 0.72, [0, 1.16, 0], 10).cyl(m.paper, 0.293, 0.298, 0.07, [0, 1.02, 0], 10);
 	body
 		.put(m.skin, new THREE.SphereGeometry(0.2, 12, 9), [0, 1.7, 0])
 		.put(helmet, new THREE.SphereGeometry(0.245, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), [0, 1.74, -0.01])
 		.box(helmet, [0.34, 0.04, 0.2], [0, 1.76, 0.2])
 		.box(m.steelDark, [0.04, 0.05, 0.02], [-0.07, 1.7, 0.195])
 		.box(m.steelDark, [0.04, 0.05, 0.02], [0.07, 1.7, 0.195]);
-	if (backpack) body.box(backpack, [0.38, 0.5, 0.2], [0, 1.24, -0.32]).box(m.yellow, [0.24, 0.16, 0.06], [0, 1.16, -0.44]);
 	group.add(body.build());
+	const pack = backpack && new Kit().box(backpack, [0.38, 0.5, 0.2], [0, 1.24, -0.32]).box(m.yellow, [0.24, 0.16, 0.06], [0, 1.16, -0.44]).build();
+	if (pack) group.add(pack);
 	const limb = (mat: THREE.Material, end: THREE.Material, width: number, length: number, at: V3) => {
 		const part = new Kit().box(mat, [width, length, width], [0, -length / 2, 0]).box(end, [width * 1.1, 0.13, width * 1.5], [0, -length, width * 0.2]).build();
 		part.position.set(...at);
 		group.add(part);
 		return part;
 	};
-	const legs = [-0.13, 0.13].map((x) => limb(m.denim, m.steelDark, 0.19, 0.78, [x, 0.84, 0]));
+	const legs = [-0.13, 0.13].map((x) => {
+		const thigh = new Kit().box(m.denim, [0.19, 0.45, 0.19], [0, -0.195, 0]).build();
+		thigh.position.set(x, 0.84, 0);
+		const shin = new Kit().box(m.denim, [0.185, 0.43, 0.185], [0, -0.185, 0]).box(m.steelDark, [0.209, 0.13, 0.285], [0, -0.39, 0.038]).build();
+		shin.position.y = -0.39;
+		thigh.add(shin);
+		group.add(thigh);
+		return { thigh, shin };
+	});
 	const arms = [-0.34, 0.34].map((x) => limb(jacket, m.skin, 0.14, 0.58, [x, 1.46, 0]));
 	return {
 		group,
-		/** `stride` 0..1 is how much the worker walks, `work` 0..1 how much they type. */
-		pose(time: number, stride: number, work: number) {
+		/** `stride` 0..1 is how much the worker walks, `work` 0..1 how much they type, `sit` 0..1 how far they have sat down. */
+		pose(time: number, stride: number, work: number, sit = 0) {
 			const swing = Math.sin(time * 9) * 0.7 * stride;
-			legs[0].rotation.x = swing;
-			legs[1].rotation.x = -swing;
+			legs.forEach(({ thigh, shin }, i) => {
+				thigh.rotation.x = (i ? -swing : swing) - (sit * Math.PI) / 2;
+				shin.rotation.x = (sit * Math.PI) / 2;
+			});
+			// Whoever sits hangs the backpack over the chair.
+			if (pack) pack.visible = sit < 0.5;
 			arms[0].rotation.x = -swing - work * (1.25 + Math.sin(time * 13) * 0.1);
 			arms[1].rotation.x = swing - work * (1.25 + Math.cos(time * 11) * 0.1);
-			group.position.y += Math.abs(Math.sin(time * 9)) * 0.05 * stride;
+			group.position.y += Math.abs(Math.sin(time * 9)) * 0.05 * stride - sit * 0.4;
 		},
 	};
 }
@@ -116,22 +142,29 @@ function buildStations(m: Materials, kit: Kit) {
 	}
 	for (let i = 0; i < 9; i++) kit.box([m.signalGreen, m.yellow, m.signal][i % 3], [0.06, 0.03, 0.06], [-0.6 + i * 0.12, 1.0, 0.24]);
 
-	// Webdevel: a board with the first wireframes.
+	// Webdevel: a computer that has seen a few websites, and its case under the desk.
 	kit.place(DESK[0], LEVELS[3] + 0.13, DESK[1], DESK_TURN);
-	for (const x of [-0.7, 0.7]) kit.beam(m.wood, [x, 0, 0.1], [x * 0.9, 2.1, -0.1], 0.07);
-	kit.box(m.paper, [1.6, 1.15, 0.06], [0, 1.45, 0]);
-	kit.box(m.steelDark, [1.44, 0.1, 0.02], [0, 1.9, 0.04]);
-	kit.box(m.codeA, [0.62, 0.42, 0.02], [-0.4, 1.55, 0.04]);
-	for (let i = 0; i < 4; i++) kit.box(m.concrete, [0.6 - (i % 2) * 0.18, 0.05, 0.02], [0.38 - (i % 2) * 0.09, 1.72 - i * 0.11, 0.04]);
-	for (const x of [-0.5, 0, 0.5]) kit.box(m.yellow, [0.4, 0.24, 0.02], [x, 1.1, 0.04]);
+	desk(1.6);
+	kit.box(m.paper, [0.98, 0.7, 0.09], [0, 1.5, -0.15]);
+	kit.box(m.screen, [0.88, 0.52, 0.02], [0, 1.54, -0.1]);
+	kit.box(m.blue, [0.88, 0.06, 0.025], [0, 1.77, -0.098]);
+	kit.box(m.steelDark, [0.1, 0.22, 0.05], [0, 1.1, -0.18]);
+	kit.box(m.steelDark, [0.36, 0.03, 0.24], [0, 1.005, -0.15]);
+	code(-0.12, 1.69, 5, 3);
+	kit.box(m.codeA, [0.24, 0.3, 0.02], [0.28, 1.54, -0.095]);
+	kit.box(m.paper, [0.56, 0.03, 0.19], [0, 1.005, 0.16]);
+	for (let row = 0; row < 3; row++) kit.box(m.concrete, [0.5, 0.012, 0.035], [0, 1.026, 0.11 + row * 0.048]);
+	kit.box(m.paper, [0.07, 0.03, 0.11], [0.4, 1.005, 0.17]);
+	kit.box(m.paper, [0.22, 0.5, 0.48], [0.58, 0.27, 0]);
+	kit.box(m.blue, [0.16, 0.03, 0.02], [0.58, 0.44, 0.245]);
+	kit.cyl(m.blue, 0.06, 0.05, 0.13, [-0.58, 1.06, 0.1], 14);
 	kit.place(0, 0, 0);
 
 	return [
-		colleague(-1.75, 3.65, 1, 0.35, m.hivis),
 		colleague(-2.75, 3.5, 2, 1.4, m.teal),
 		colleague(-1.85, 3.7, 2, 2.6, m.hivis),
-		colleague(-2.2, 3.6, 3, 1.3, m.hivis),
-		colleague(2.7, 3.7, 3, -0.5, m.teal),
+		colleague(-1.2, 3.05, 3, -1.1, m.hivis),
+		colleague(3.3, 4.7, 3, -2.4, m.teal),
 	];
 }
 
@@ -224,6 +257,15 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 		return self;
 	});
 
+	const chairs = LEVELS.map((y) => {
+		const chair = buildChair(m);
+		chair.group.position.set(SPOT[0], y + 0.13, SPOT[1]);
+		group.add(chair.group);
+		return chair;
+	});
+	const decor = buildDecor(m);
+	group.add(decor.group);
+
 	// Someone doing the rounds, and a forklift that never stops.
 	const walker = buildWorker(m, m.hivis, m.yellow);
 	group.add(walker.group);
@@ -308,6 +350,21 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	for (let i = 0; i < 10; i++) beads.put(i % 2 ? m.signalGreen : m.signal, new THREE.SphereGeometry(0.2, 8, 6), [Math.cos((i / 10) * 6.283) * 2.3, -0.16, Math.sin((i / 10) * 6.283) * 2.3]);
 	const ring = beads.build(false);
 	ufo.add(ring);
+	// Its light, which is all there is to see while it is still far away.
+	const halo = document.createElement("canvas");
+	halo.width = halo.height = 64;
+	const brush = halo.getContext("2d");
+	if (brush) {
+		const light = brush.createRadialGradient(32, 32, 0, 32, 32, 32);
+		light.addColorStop(0, "rgba(255,255,255,1)");
+		light.addColorStop(0.16, "rgba(150,255,214,0.5)");
+		light.addColorStop(0.45, "rgba(110,255,200,0.12)");
+		light.addColorStop(1, "rgba(90,255,190,0)");
+		brush.fillStyle = light;
+		brush.fillRect(0, 0, 64, 64);
+	}
+	const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(halo), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+	ufo.add(glow);
 	group.add(ufo);
 	group.add(kit.build());
 
@@ -318,6 +375,52 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 	const height = new Smooth(LEVELS[3], 0.55 * calm);
 	const since: Record<Egg, number> = { cat: 99, duck: 99, permon: 99, whistle: 99, ufo: 99 };
 	let goal = LEVELS[3];
+	/** The visitors: how long until they come, since they set out, and since they turned to leave. */
+	const ufoTrip = { wait: 1.5, flown: 0, left: -1, here: false };
+	const moveUfo = (elapsed: number, dt: number, dark: boolean) => {
+		const trip = ufoTrip;
+		if (!trip.here) {
+			trip.wait = dark && since.ufo > 9 ? trip.wait - dt : Math.max(trip.wait, 0.6);
+			if (trip.wait <= 0) Object.assign(trip, { flown: calm < 1 ? ARRIVAL + 9 : 0, left: -1, here: true });
+		} else {
+			trip.flown += calm < 1 ? 0 : dt;
+			// They leave at dawn, and in a hurry when spotted.
+			if (trip.left < 0 && (!dark || since.ufo < 9)) trip.left = 0;
+			if (trip.left >= 0) trip.left += dt;
+			if (trip.left > (calm < 1 ? 0 : DEPARTURE)) Object.assign(trip, { wait: 0.6, here: false });
+		}
+		ufo.visible = trip.here;
+		if (!trip.here) return;
+
+		// One dart after another, with a dead stop in between.
+		const leg = Math.min(UFO_ROUTE.length - 2, Math.floor(trip.flown / (DART + PAUSE)));
+		const p = Math.min(1, trip.flown / DART - (leg * (DART + PAUSE)) / DART);
+		const eased = p * p * p * (p * (p * 6 - 15) + 10);
+		const gone = Math.min(1, Math.max(0, trip.left / DEPARTURE));
+		const away = gone ** 3;
+		const [x, y, z, size] = UFO_ROUTE[leg].map((from, i) => {
+			const at = from + (UFO_ROUTE[leg + 1][i] - from) * eased;
+			// It shrinks faster than it moves, so it shoots into the distance.
+			return at + (UFO_AWAY[i] - at) * (i === 3 ? gone ** 0.8 : away);
+		});
+		// It leans into each dart, leans back to brake, and rocks for a moment once it has arrived.
+		const lean = -Math.sign(UFO_ROUTE[leg + 1][0] - UFO_ROUTE[leg][0]) * Math.sin(p * Math.PI * 2) * 0.6 + Math.min(1, away * 8) * 0.45;
+		const settled = Math.max(0, trip.flown - ARRIVAL);
+		const rock = Math.sin(settled * 6.5) * Math.exp(-settled * 2.2);
+		const drift = Math.min(1, settled / 3);
+		const sway = 1 - away;
+		ufo.position.set(x + Math.sin(settled * 0.21) * 6 * sway, y + (Math.sin(settled * 0.9) * 0.8 * drift - rock * 1.1) * sway, z);
+		ufo.rotation.set(Math.sin(elapsed * 0.6) * 0.09, 0, lean + rock * 0.22 + (0.12 + Math.sin(elapsed * 0.47) * 0.1) * drift);
+		ring.rotation.y = elapsed * 1.4 + trip.flown * 2;
+		// The further away, the stronger the light. It is drawn out while the UFO darts.
+		const far = 1 - size;
+		const speed = Math.max(settled > 0 ? 0 : (p * (1 - p) * 4) ** 2, Math.min(1, away * 4));
+		ufo.scale.setScalar(size);
+		glow.material.opacity = Math.min(1, far * 1.3 + speed * 0.4);
+		glow.visible = glow.material.opacity > 0.01;
+		const width = (1.6 + size * 7) / size;
+		glow.scale.set(width * (1 + speed * 1.8), width * (1 - speed * 0.45), 1);
+	};
 
 	return {
 		group,
@@ -347,7 +450,8 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 			const facing = arrived ? (w > 0.93 ? DESK_TURN - Math.PI : -Math.PI / 2 - 0.2) : w > 0.05 ? Math.PI / 2 : 0;
 			me.group.position.set(LIFT[0] + (SPOT[0] - LIFT[0]) * w, y + 0.13, LIFT[1] + (SPOT[1] - LIFT[1]) * Math.min(1, w * 1.6));
 			me.group.rotation.y = turn.to(facing, dt);
-			me.pose(elapsed, pace, arrived && w > 0.93 ? 1 : 0);
+			const sit = THREE.MathUtils.smoothstep(w, 0.93, 1);
+			me.pose(elapsed, pace, arrived && w > 0.93 ? 1 : 0, sit);
 			me.group.visible = !visitor;
 			selves.forEach((self, i) => {
 				self.group.visible = visitor !== null && Math.abs(visitor.y - LEVELS[i]) < 7;
@@ -357,11 +461,14 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 				const turn = THREE.MathUtils.euclideanModulo(facing - self.group.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
 				self.group.rotation.y += turn * (1 - Math.exp(-dt * 6));
 				self.group.position.y = LEVELS[i] + 0.13;
-				self.pose(elapsed + i, 0, asked ? 0.12 : 1);
+				self.pose(elapsed + i, 0, asked ? 0.12 : 1, 1);
+				chairs[i].group.rotation.y = visitor ? self.group.rotation.y : DESK_TURN - Math.PI;
+				chairs[i].pack.visible = visitor !== null || (sit > 0.5 && Math.abs(y - LEVELS[i]) < 0.5);
 			});
 
+			decor.update(elapsed, night);
 			crew.forEach((worker, i) => {
-				const base = LEVELS[[1, 2, 2, 3, 3][i]] + 0.13;
+				const base = LEVELS[[2, 2, 3, 3][i]] + 0.13;
 				worker.group.position.y = base;
 				worker.pose(elapsed * 0.6 + i * 1.7, 0, 0.35 + 0.35 * Math.sin(elapsed * 0.7 + i * 2));
 			});
@@ -412,14 +519,11 @@ export function createLife(m: Materials, train: THREE.Object3D) {
 				puff.scale.setScalar(Math.max(0.01, (0.4 + t * 1.5) * (1 - (t / 1.5) ** 3)));
 			});
 
-			// The visitors only come at night, and leave in a hurry when spotted.
-			const flee = since.ufo < 9 ? Math.min(since.ufo, 2.2) ** 3 : 0;
-			ufo.visible = night > 0.6 && flee < 8;
-			ufo.position.set(24 + Math.sin(elapsed * 0.21) * 6 + flee * 6, 29 + Math.sin(elapsed * 0.9) * 0.8 + flee * 4, -9);
-			ufo.rotation.set(Math.sin(elapsed * 0.6) * 0.09, 0, 0.12 + Math.sin(elapsed * 0.47) * 0.1);
-			ring.rotation.y = elapsed * 1.4;
+			moveUfo(elapsed, dt, night > 0.6);
 			return y;
 		},
 		ufo,
+		/** Whether the visitors have arrived and can be waved at. */
+		ufoHovers: () => ufoTrip.here && ufoTrip.left < 0 && ufoTrip.flown > ARRIVAL,
 	};
 }

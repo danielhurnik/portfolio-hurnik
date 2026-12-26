@@ -7,6 +7,8 @@ export const STOVE_X = [9.5, 13.7, 17.9, 22.1];
 export const HEADFRAME_X = -20;
 export const TRACK_Z = 12.5;
 export const LADLE_Z = 6.1;
+/** The stop at the foot of the lift: a landing as high as the cabin floor, with stairs to the yard. */
+export const LANDING = { left: 4.3, right: 6.6, back: 1.5, edge: 3.36, front: 5, height: 0.8, steps: 3, tread: 0.42 };
 /** The walkway through the yard, from the level crossing to the phone box, and the lamps along it. */
 export const WALKWAY = { from: -17, to: 24.3, near: 9.7, far: 7.9 };
 export const LAMPS = { x: [-33, -25.5, -15, -7, 7, 14.5, 22, 29.5], z: 10.1 };
@@ -43,12 +45,53 @@ function railing(kit: Kit, mat: THREE.Material, y: number, runs: [number, number
 	}
 }
 
+/** Where the lift stops at the bottom. The cabin comes down into a pit, so its floor ends up level with the landing. */
+function buildLanding(kit: Kit, m: Materials) {
+	const { left, right, back, edge, front, height, steps, tread } = LANDING;
+	const [middle, width] = [(left + right) / 2, right - left];
+	kit.box(m.concrete, [width, height, front - edge], [middle, height / 2, (edge + front) / 2]);
+	kit.box(m.concrete, [width, height, 0.2], [middle, height / 2, back + 0.1]);
+	kit.box(m.concrete, [0.24, height, edge - back], [right - 0.12, height / 2, (back + edge) / 2]);
+	kit.box(m.steelDark, [width, 0.1, edge - back], [middle, 0.1, (back + edge) / 2]);
+	kit.box(m.yellow, [width, 0.03, 0.14], [middle, height + 0.01, edge + 0.07]);
+
+	const rise = height / (steps + 1);
+	for (let i = 0; i < steps; i++) {
+		const top = height - rise * (i + 1);
+		const z = front + tread * (i + 0.5);
+		kit.box(m.concrete, [width, top, tread], [middle, top / 2, z]);
+		kit.box(m.yellow, [width, 0.03, 0.08], [middle, top + 0.01, z + tread / 2 - 0.04]);
+	}
+	kit.box(m.yellow, [width, 0.03, 0.08], [middle, height + 0.01, front - 0.04]);
+
+	// Handrails: down both sides of the stairs, and along the open side of the landing.
+	const foot = front + tread * steps;
+	for (const x of [left + 0.07, right - 0.07]) {
+		kit.beam(m.yellow, [x, height, front], [x, height + 0.95, front], 0.08);
+		kit.beam(m.yellow, [x, 0, foot], [x, 1.05, foot], 0.08);
+		kit.beam(m.yellow, [x, height + 0.95, front], [x, 1.05, foot], 0.09);
+	}
+	kit.beam(m.yellow, [right - 0.07, height + 0.95, edge + 0.1], [right - 0.07, height + 0.95, front], 0.09);
+	kit.beam(m.yellow, [right - 0.07, height, edge + 0.1], [right - 0.07, height + 0.95, edge + 0.1], 0.08);
+	kit.beam(m.yellow, [right - 0.07, height + 0.5, edge + 0.1], [right - 0.07, height + 0.5, front], 0.06);
+
+	// The sign above the entrance needs no words: up and down.
+	kit.box(m.yellow, [1.5, 0.62, 0.1], [5.39, 3.95, 3.56]);
+	kit.put(m.steelDark, new THREE.CylinderGeometry(0.22, 0.22, 0.06, 3), [5.08, 3.92, 3.62], [-Math.PI / 2, 0, 0]);
+	kit.put(m.steelDark, new THREE.CylinderGeometry(0.22, 0.22, 0.06, 3), [5.7, 3.98, 3.62], [Math.PI / 2, 0, 0]);
+	kit.box(m.lamp, [1.5, 0.07, 0.24], [5.39, 3.6, 3.62]);
+}
+
 /** The blast furnace with its viewing tower: one platform per job. */
 export function buildFurnace(m: Materials) {
 	const kit = new Kit();
 	const h = 3.5;
 
-	kit.box(m.concrete, [10.5, 0.7, 10.5], [0, 0.35, 0]);
+	// The base leaves out one corner for the lift.
+	const { left: inner, back: rear } = LANDING;
+	kit.box(m.concrete, [inner + 5.25, 0.7, 10.5], [(inner - 5.25) / 2, 0.35, 0]);
+	kit.box(m.concrete, [5.25 - inner, 0.7, rear + 5.25], [(inner + 5.25) / 2, 0.35, (rear - 5.25) / 2]);
+	buildLanding(kit, m);
 	kit.lathe(
 		m.rust,
 		[[0, 0.7], [2.35, 0.7], [2.35, 3.2], [2.75, 5], [2.65, 6], [1.75, 14.2], [1.45, 15.2], [1.45, 17.6], [0, 17.9]],
@@ -320,13 +363,13 @@ export function buildHeadframe(m: Materials) {
 function person(kit: Kit, m: Materials, shirt: THREE.Material, [x, y, z]: V3, turn = 0, helmet = true) {
 	kit.box(m.steelDark, [0.34, 0.8, 0.26], [x, y + 0.4, z], [0, turn, 0]);
 	kit.cyl(shirt, 0.24, 0.3, 0.75, [x, y + 1.12, z], 7);
-	kit.put(m.skin, new THREE.IcosahedronGeometry(0.2, 1), [x, y + 1.66, z]);
+	kit.put(m.skin, new THREE.IcosahedronGeometry(0.2, 2), [x, y + 1.66, z]);
 	if (helmet) kit.cyl(m.yellow, 0.1, 0.24, 0.16, [x, y + 1.82, z], 8);
 }
 
 function smallTree(kit: Kit, m: Materials, crown: THREE.Material, [x, y, z]: V3, s: number) {
 	kit.cyl(m.wood, 0.05 * s, 0.07 * s, 0.5 * s, [x, y + 0.25 * s, z], 5);
-	kit.put(crown, new THREE.IcosahedronGeometry(0.34 * s, 0), [x, y + 0.72 * s, z], [0, x * 7, 0]);
+	kit.put(crown, new THREE.IcosahedronGeometry(0.34 * s, 2), [x, y + 0.72 * s, z], [0, x * 7, 0]);
 }
 
 type Cargo = (elapsed: number) => void;
@@ -355,7 +398,7 @@ function loadBlastRadius(kit: Kit, m: Materials, parent: THREE.Object3D, x: numb
 	kit.beam(m.steelDark, [0, 1.6, 0], [0, 3.1, 0], 0.16);
 	for (const side of [-1.35, 1.35]) kit.beam(m.steelDark, [side, 1.7, 0], [0, 2.7, 0], 0.1);
 
-	const balls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial(), nodes.length);
+	const balls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial(), nodes.length);
 	const matrix = new THREE.Matrix4();
 	const reach = nodes.map(([nx, ny]) => Math.hypot(nx, (ny - 3.15) * 1.4) / 2.3);
 	const calm = new THREE.Color("#35c2a8");
@@ -399,7 +442,7 @@ function loadThirdSpace(kit: Kit, m: Materials, parent: THREE.Object3D, x: numbe
 	}
 	for (const [px, pz, shirt] of [[1.25, 0.12, m.hivis], [1.5, 0.16, m.teal], [1.78, 0.1, m.yellow], [-0.05, 0.75, m.rust]] as const) {
 		kit.cyl(shirt, 0.055, 0.08, 0.24, [px, y + 0.12, pz], 6);
-		kit.put(m.skin, new THREE.IcosahedronGeometry(0.06, 0), [px, y + 0.3, pz]);
+		kit.put(m.skin, new THREE.IcosahedronGeometry(0.06, 2), [px, y + 0.3, pz]);
 	}
 
 	const pins = [[1.5, -0.4, m.hivis, 1.15], [-1.95, -0.5, m.teal, 1.35], [-0.05, 0.8, m.yellow, 0.45]].map(([px, pz, mat, lift]) => {
@@ -510,7 +553,7 @@ function loadPaidGate(kit: Kit, m: Materials, parent: THREE.Object3D, x: number)
 	kit.box(m.steelDark, [0.44, 0.22, 0.04], [rx, y + 1.6, 0.59]);
 	for (const dx of [-0.11, 0.11]) kit.box(m.signalGreen, [0.09, 0.09, 0.03], [rx + dx, y + 1.61, 0.62]);
 	kit.beam(m.steelDark, [rx, y + 1.8, 0.35], [rx, y + 2.05, 0.35], 0.05);
-	kit.put(m.signal, new THREE.IcosahedronGeometry(0.07, 1), [rx, y + 2.1, 0.35]);
+	kit.put(m.signal, new THREE.IcosahedronGeometry(0.07, 2), [rx, y + 2.1, 0.35]);
 	for (const dx of [-0.17, 0.17]) kit.box(m.steelDark, [0.16, 0.56, 0.22], [rx + dx, y + 0.28, 0.35]);
 	kit.beam(m.steelDark, [rx - 0.3, y + 1.15, 0.4], [rx - 0.62, y + 1.0, 0.66], 0.13);
 	kit.beam(m.steelDark, [rx + 0.34, y + 1.2, 0.35], [rx + 0.42, y + 0.7, 0.42], 0.13);
@@ -704,7 +747,7 @@ export function buildDetails(m: Materials) {
 	const tuft = new Kit();
 	for (const [dx, dz, lean] of [[0, 0, 0], [0.12, 0.04, -0.3], [-0.11, 0.05, 0.3]]) tuft.put(m.leaf, new THREE.ConeGeometry(0.07, 0.55, 3), [dx, 0.26, dz], [0, 0, lean]);
 	scatter((tuft.build().children[0] as THREE.Mesh).geometry, m.leaf, 480, 1);
-	const flower = () => new THREE.IcosahedronGeometry(0.12, 0).translate(0, 0.42, 0);
+	const flower = () => new THREE.IcosahedronGeometry(0.12, 1).translate(0, 0.42, 0);
 	scatter(flower(), m.yellow, 110, 1);
 	scatter(flower(), m.paper, 85, 0.9);
 	scatter(flower(), m.blossom, 65, 0.9);
