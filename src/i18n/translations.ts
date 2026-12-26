@@ -56,13 +56,14 @@ export const translations = {
           meta: "Ostrava · On-site · Full-time",
           period: "Feb 2023 – Aug 2025",
           skills: ["React", "TypeScript", "Tailwind CSS", "Redux", "Jest", "Webpack", "Vite", "TanStack Query"],
-          advancements: ["Migrated Webpack to Vite", "Introduced structured bug reporting", "Mentored junior QA testers"],
-          description: `- Part of a cross-functional team (5 FE, 5 BE) building 3 SaaS products under RSV, a unified platform that automates construction industry workflows
-- Delivered a greenfield budgeting application used by major clients including ČEZ and SKANSKA
-- Migrated the build system from Webpack to Vite, cutting build times significantly
-- Built a GitHub Action posting pull request notifications into Microsoft Teams
-- Authored bug reporting templates and testing guidelines that standardised QA communication
-- Mentored junior QA testers on defect prioritisation and classification`,
+          link: { label: "See RSV.online", url: "https://rsv.online/en/", preview: "/rsv.webp" },
+          advancements: ["A budgeting app from scratch", "Much faster builds", "Mentoring QA testers"],
+          description: `- Worked on RSV.online, the platform where construction companies run a project from the first bid to the warranty: budgets, schedules, documents and approvals
+- Five of the top 10 construction companies manage their projects in it
+- Delivered a new budgeting application, built from scratch and used by major clients including ČEZ and SKANSKA
+- One of five front-end developers in a team of ten that built three products on the platform
+- Moved the build from Webpack to Vite, which made it much faster, and wrote a GitHub Action that announces pull requests in Microsoft Teams
+- Introduced bug report templates and testing guidelines, and mentored junior QA testers`,
         },
         {
           title: "Frontend Developer",
@@ -319,13 +320,14 @@ export const translations = {
           meta: "Ostrava · Na místě · Plný úvazek",
           period: "Únor 2023 – Srpen 2025",
           skills: ["React", "TypeScript", "Tailwind CSS", "Redux", "Jest", "Webpack", "Vite", "TanStack Query"],
-          advancements: ["Migrace z Webpacku na Vite", "Zavedení strukturovaného hlášení chyb", "Mentoring junior QA testerů"],
-          description: `- Člen cross-funkčního týmu (5 FE, 5 BE) vyvíjejícího 3 SaaS produkty v platformě RSV pro automatizaci procesů ve stavebnictví
-- Vývoj greenfield rozpočtové aplikace pro významné klienty včetně ČEZ a SKANSKA
-- Migrace build systému z Webpacku na Vite a výrazné zrychlení buildů
-- Vytvoření GitHub Action pro odesílání notifikací o pull requestech do Microsoft Teams
-- Zavedení šablon pro hlášení chyb a testovacích postupů, které sjednotily komunikaci s QA
-- Mentoring junior QA testerů v prioritizaci a klasifikaci defektů`,
+          link: { label: "Prohlédnout RSV.online", url: "https://rsv.online/", preview: "/rsv.webp" },
+          advancements: ["Rozpočtová aplikace od nuly", "Výrazně rychlejší buildy", "Mentoring QA testerů"],
+          description: `- Vyvíjel jsem RSV.online, platformu, ve které stavební firmy řídí projekt od nabídky až po záruku: rozpočty, harmonogramy, dokumenty i schvalování
+- Své projekty v ní řídí pět z TOP 10 stavebních firem
+- Podílel jsem se na nové rozpočtové aplikaci, která vznikla od nuly a používají ji významní klienti včetně ČEZ a SKANSKA
+- Byl jsem jedním z pěti frontend vývojářů v desetičlenném týmu, který na platformě stavěl tři produkty
+- Převedl jsem build z Webpacku na Vite, čímž se výrazně zrychlil, a napsal GitHub Action, která hlásí pull requesty do Microsoft Teams
+- Zavedl jsem šablony pro hlášení chyb a postupy testování a vedl juniorní QA testery`,
         },
         {
           title: "Frontend Developer",
