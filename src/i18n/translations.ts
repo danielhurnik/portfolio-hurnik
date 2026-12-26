@@ -1,51 +1,37 @@
 export const translations = {
   en: {
-    columns: {
-      about: "About",
+    sections: {
       experience: "Experience",
-      skills: "Skills",
       projects: "Projects",
+      skills: "Skills",
       contact: "Contact",
     },
     home: {
       role: "Full-Stack Developer",
-      bio: "Full-stack developer from Ostrava, five years into building SaaS platforms and web apps. React and TypeScript on the front, .NET and Node.js behind it — with AI built into how I work, not bolted on at the end. I've shipped on large greenfield teams and run freelance projects end to end.",
-      labels: {
-        role: "Role",
-        focus: "Focus",
-        stack: "Stack",
-        experience: "Experience",
-        languages: "Languages",
-        location: "Location",
-      },
-      values: {
-        role: "AI-Powered Full-Stack Developer",
-        focus: "React, TypeScript, .NET, AI",
-        stack: "React, TS, C#/.NET, Node.js, SQL",
-        experience: "5+ years",
-        languages: "Czech, English, Russian",
-        location: "Ostrava, CZ · Hybrid / Remote",
-      },
-      resumeUrl: "/portfolio-hurnik/resume-en.pdf",
-      resumeLabel: "Résumé",
+      name: "Daniel Hurník",
+      bio: "Full-stack developer from Ostrava, five years into building SaaS platforms and web apps. React and TypeScript on the front, .NET and Node.js behind it, with AI built into how I work.",
+      languages: "Languages",
+      spoken: "Czech, English, Russian",
+      location: "Ostrava, CZ · Hybrid / Remote",
+      linkedin: "LinkedIn",
+      github: "GitHub",
+      resumeUrl: "/resume-en.pdf",
+      resumeLabel: "Download CV",
     },
     experience: {
       sectionLabel: "Work Experience",
       partTime: "Earlier",
-      detailHint: "Select a role for details",
-      current: "Current",
-      dialogStack: "Tech stack",
-      dialogHighlights: "Highlights",
+      stack: "Tech stack",
+      highlights: "Highlights",
       positions: [
         {
           title: "AI-Powered Full-Stack Developer",
           company: "ITIXO",
           meta: "Ostrava · Hybrid · Contract",
           period: "May 2026 – Present",
-          current: true,
           skills: ["C#", ".NET", "Entity Framework", "React", "TypeScript", "SQL", "REST APIs", "AI Integration"],
           advancements: ["Full-stack ownership", "AI-assisted delivery", "Cross-team collaboration"],
-          description: `- Full-stack development on client products — C# and .NET back ends with Entity Framework, React and TypeScript on the front
+          description: `- Full-stack development on client products: C# and .NET back ends with Entity Framework, React and TypeScript on the front
 - AI-assisted delivery: coding agents and LLM tooling as a standard part of the day-to-day workflow, from scaffolding to review
 - Working across the whole path to production: frontend, backend, data model and deployment
 - Hybrid role based in Ostrava, collaborating closely with the team on scope and technical direction`,
@@ -55,7 +41,6 @@ export const translations = {
           company: "Self-employed",
           meta: "Remote · Project-based",
           period: "Aug 2025 – Present",
-          current: true,
           skills: ["React", "Next.js", "TypeScript", "Node.js", "Supabase", "Tailwind CSS", "SaaS", "E-commerce"],
           advancements: ["End-to-end project ownership", "Client communication", "Scoping and estimation"],
           description: `- Project-based work for companies alongside my main role, across both frontend and backend
@@ -70,7 +55,7 @@ export const translations = {
           period: "Feb 2023 – Aug 2025",
           skills: ["React", "TypeScript", "Tailwind CSS", "Redux", "Jest", "Webpack", "Vite", "TanStack Query"],
           advancements: ["Migrated Webpack to Vite", "Introduced structured bug reporting", "Mentored junior QA testers"],
-          description: `- Part of a cross-functional team (5 FE, 5 BE) building 3 SaaS products under RSV — a unified platform automating construction industry workflows
+          description: `- Part of a cross-functional team (5 FE, 5 BE) building 3 SaaS products under RSV, a unified platform that automates construction industry workflows
 - Delivered a greenfield budgeting application used by major clients including ČEZ and SKANSKA
 - Migrated the build system from Webpack to Vite, cutting build times significantly
 - Built a GitHub Action posting pull request notifications into Microsoft Teams
@@ -96,7 +81,6 @@ export const translations = {
       ],
     },
     skills: {
-      bio: "Five years of SaaS and web development, now working across the full stack with AI as part of the toolchain. I care about clean code, sensible architecture and shipping things that actually work.",
       groups: {
         frontend: "Frontend",
         backend: "Backend & Data",
@@ -105,99 +89,178 @@ export const translations = {
       },
     },
     projects: {
-      wip: "WIP",
-      live: "Live",
+      wip: "In progress",
+      prototype: "Prototype",
+      private: "The code is private for now",
+      live: "Live site",
+      code: "Code",
+      joke: "you're already here dummy",
+      demo: {
+        open: "Try the demo",
+        name: "demo",
+        steps: "Things to try",
+        newTab: "Open in a new tab",
+        close: "Close the demo",
+        loading: "Loading the demo",
+        /** In the same order as `items`. The portfolio itself needs none. */
+        guides: [
+          {
+            steps: [
+              "Watch a ticket turn into a map of the code it affects",
+              "Open Queries at the bottom to read the graph queries it ran",
+              "Open Trace to see how long each step and model call took",
+            ],
+            note: "A recording of a real run on my own computer.",
+          },
+        ],
+      },
       items: [
         {
+          title: "Blast Radius",
+          description: "Paste a ticket, point it at a git repository, and get a brief: which code will likely change, what depends on it and what could go wrong. Everything runs on your own computer, the language model included.",
+          points: [
+            "A LangGraph agent that pauses for a person's approval and survives a crash",
+            "A Neo4j code graph combined with full-text and vector search",
+            "Plain code checks the model's plan and sends it back if it names something that does not exist",
+          ],
+        },
+        {
+          title: "ThirdSpace",
+          description: "A mobile app that shows who is out nearby right now and wouldn't mind company. Drop a pin at a pub or a park, say when and how many, and let someone join. Afterwards it all disappears.",
+          points: [
+            "Expired meetups and their chats are deleted within minutes",
+            "The database never stores where a user is, only the venue",
+            "269 automated database checks, plus a demo that runs without a backend",
+          ],
+        },
+        {
+          title: "Hairpin",
+          description: "A racing game about Japanese mountain passes. Work a job, spend the money on your car, race another player's saved build down the mountain and climb the ladder.",
+          points: [
+            "The Go server decides every race, price and reward, so the app cannot cheat",
+            "Tests that attack the game's economy, including with simultaneous requests",
+            "8-bit cars drawn from code, with seven bodies and seven liveries",
+          ],
+        },
+        {
+          title: "paid-mcp-gate",
+          description: "Turns a knowledge base into a paid service for AI agents. Searching is free, reading costs money, and an agent can buy a whole document or only the passages it needs.",
+          points: [
+            "Prepaid accounts, with a price limit on each purchase",
+            "A license and a citation come with every delivery",
+            "A dashboard with revenue and the questions the knowledge base could not answer",
+          ],
+        },
+        {
           title: "2LLazy",
-          description: "Job-search and application tracker for developers. Scrapes public job boards and employer ATS feeds, ranks postings with a BM25 lexical ranker against a hand-built skill taxonomy, and tracks every application through to interview. Fully deterministic — no API keys, no paid services.",
-        },
-        {
-          title: "Pulse — Risk Dashboard",
-          description: "Real-time transaction risk dashboard for fraud analysts. AI risk scoring over GPT-4o, CSV/XLSX ingest with AI column mapping, bulk analysis with concurrency control, and a live review queue. Full CZ/PL locale and currency support.",
-        },
-        {
-          title: "Pizza CMS",
-          description: "Pizza ordering platform built as a TypeScript monorepo. Express and Apollo GraphQL API backed by Prisma and PostgreSQL with JWT auth, scheduled jobs and Excel exports; React and Ant Design on the front.",
+          description: "A job-search and application tracker for developers. It collects postings from public job boards and company hiring systems, ranks them and follows each application through to the interview.",
+          points: [
+            "BM25 ranking against a hand-built list of skills",
+            "The same input always gives the same result",
+            "No API keys and no paid services",
+          ],
         },
         {
           title: "Portfolio",
-          description: "This site — a horizontal bento layout with three themes, a mouse spotlight, full CZ/EN localisation and column-based navigation.",
+          description: "This site: an Ostrava ironworks you can explore. Every landmark holds a section and the train carries my projects, by day or by night, in English or Czech.",
+          points: [
+            "Every building, wagon and worker is modelled in code",
+            "The same content opens as plain panels when 3D is not available",
+            "Five things are hidden around the works. The cat is one of them",
+          ],
         },
       ],
     },
     contact: {
-      intro: "Have a project in mind, or just want to say hello? Feel free to reach out.",
+      intro: "Have a project for me, or just a question? Drop me a line.",
       emailLabel: "Email",
       phoneLabel: "Phone",
-      locationLabel: "Location",
-      locationValue: "Ostrava, CZ",
-      namePlaceholder: "Your name",
-      emailPlaceholder: "your@email.com",
-      messagePlaceholder: "Your message",
-      submit: "Send message",
-      sending: "Sending…",
-      success: "Message sent — I'll get back to you soon.",
-      error: "Something went wrong. Try email instead?",
     },
     nav: {
-      switchLanguage: "Switch to Czech",
-      scrollLeft: "Previous section",
-      scrollRight: "Next section",
+      en: "EN",
+      cs: "CS",
+      skip: "Skip to content",
+      sections: "Sections",
+      light: "Switch to day",
+      dark: "Switch to night",
     },
-    loading: {
-      greeting: "Daniel Hurník",
-      subtitle: "Full-Stack Developer · Ostrava",
-      skip: "Skip",
+    eggs: {
+      cat: "You found the cat. It runs this place.",
+      duck: "Quack. Try explaining the bug to me out loud.",
+      permon: "A permoník! Miners say they knock before trouble. So do my tests.",
+      whistle: "Toot! The projects are running on time.",
+      ufo: "They came for the source code.",
+      found: "found",
+      all: "That's all five. You'd make a good tester.",
+    },
+    game: {
+      play: "Explore on foot",
+      leave: "Overview",
+      hint: "WASD to walk, move the mouse to look around. E or a click uses things, Shift runs, Space jumps.",
+      hintTouch: "Walk with the stick. Drag anywhere else to look around. Signposts show the way.",
+      jump: "Jump",
+      discovered: "discovered",
+      complete: "You've seen it all. The red phone box is by the mine tower.",
+      job: "Ask Daniel about",
+      look: "Look at",
+      call: "Call Daniel",
+      cv: "Take the CV",
+      cvTaken: "Here you go, one CV. Hot off the furnace.",
+      talk: "Say hi",
+      lift: "Choose a floor",
+      ground: "Ground",
+      trolleyUp: "Ride the trolley to the top",
+      trolleyDown: "Ride the trolley down",
+      eggs: { cat: "Pet the cat", duck: "Ask the duck", permon: "Talk to the permoník", whistle: "Blow the whistle", ufo: "Wave at the visitors" },
+      talks: [
+        "Welcome to the works! The wagons carry Daniel's projects, the lift goes up to the jobs. And do pet the cat.",
+        "Every platform is a different year, each with its own Daniel. The newest job is at the top.",
+        "These four stoves hold the skills. The gauges are for show. Nobody measures TypeScript in degrees.",
+        "Need Daniel? The red phone box works. The little fellow under the tower only knocks.",
+      ],
+    },
+    tour: {
+      hint: "Click a landmark, drag to look around, or scroll to take the tour.",
+      hintTouch: "Tap a landmark, or drag to look around.",
+      previous: "Previous",
+      next: "Next",
+      close: "Back to the overview",
+      overview: "Overview",
     },
   },
   cs: {
-    columns: {
-      about: "O mně",
+    sections: {
       experience: "Zkušenosti",
-      skills: "Dovednosti",
       projects: "Projekty",
+      skills: "Dovednosti",
       contact: "Kontakt",
     },
     home: {
       role: "Full-Stack Developer",
-      bio: "Full-stack vývojář z Ostravy, už pět let stavím SaaS platformy a webové aplikace. React a TypeScript na frontendu, .NET a Node.js za ním — a AI zapojenou přímo do vývoje, ne přilepenou na konci. Prošel jsem si velké greenfield týmy i freelance projekty vedené od začátku do konce.",
-      labels: {
-        role: "Pozice",
-        focus: "Zaměření",
-        stack: "Technologie",
-        experience: "Praxe",
-        languages: "Jazyky",
-        location: "Lokalita",
-      },
-      values: {
-        role: "AI-Powered Full-Stack Developer",
-        focus: "React, TypeScript, .NET, AI",
-        stack: "React, TS, C#/.NET, Node.js, SQL",
-        experience: "5+ let",
-        languages: "Čeština, Angličtina, Ruština",
-        location: "Ostrava, CZ · Hybridně / Na dálku",
-      },
-      resumeUrl: "/portfolio-hurnik/resume-cs.pdf",
-      resumeLabel: "Životopis",
+      name: "Daniel Hurník",
+      bio: "Full-stack vývojář z Ostravy, už pět let stavím SaaS platformy a webové aplikace. React a TypeScript na frontendu, .NET a Node.js za ním a AI zapojená přímo do vývoje.",
+      languages: "Jazyky",
+      spoken: "Čeština, angličtina, ruština",
+      location: "Ostrava, CZ · Hybridně / Na dálku",
+      linkedin: "LinkedIn",
+      github: "GitHub",
+      resumeUrl: "/resume-cs.pdf",
+      resumeLabel: "Stáhnout životopis",
     },
     experience: {
       sectionLabel: "Pracovní zkušenosti",
       partTime: "Dřívější praxe",
-      detailHint: "Klikněte na pozici pro detail",
-      current: "Současná",
-      dialogStack: "Technologie",
-      dialogHighlights: "Přínosy",
+      stack: "Technologie",
+      highlights: "Přínosy",
       positions: [
         {
           title: "AI-Powered Full-Stack Developer",
           company: "ITIXO",
           meta: "Ostrava · Hybridně · Na smlouvu",
           period: "Květen 2026 – Současnost",
-          current: true,
           skills: ["C#", ".NET", "Entity Framework", "React", "TypeScript", "SQL", "REST APIs", "AI Integrace"],
           advancements: ["Full-stack odpovědnost", "AI-asistovaný vývoj", "Spolupráce napříč týmy"],
-          description: `- Full-stack vývoj klientských produktů — backend v C# a .NET s Entity Framework, frontend v Reactu a TypeScriptu
+          description: `- Full-stack vývoj klientských produktů: backend v C# a .NET s Entity Framework, frontend v Reactu a TypeScriptu
 - AI-asistovaný vývoj: kódovací agenti a LLM nástroje jako běžná součást denního workflow, od scaffoldingu po review
 - Práce napříč celou cestou do produkce: frontend, backend, datový model i nasazení
 - Hybridní pozice v Ostravě, úzká spolupráce s týmem na rozsahu a technickém směřování`,
@@ -207,7 +270,6 @@ export const translations = {
           company: "Samostatná výdělečná činnost",
           meta: "Na dálku · Projektově",
           period: "Srpen 2025 – Současnost",
-          current: true,
           skills: ["React", "Next.js", "TypeScript", "Node.js", "Supabase", "Tailwind CSS", "SaaS", "E-commerce"],
           advancements: ["Kompletní vedení projektů", "Komunikace s klienty", "Scoping a odhady"],
           description: `- Projektová spolupráce s firmami vedle hlavního úvazku, na frontendu i backendu
@@ -224,7 +286,7 @@ export const translations = {
           advancements: ["Migrace z Webpacku na Vite", "Zavedení strukturovaného hlášení chyb", "Mentoring junior QA testerů"],
           description: `- Člen cross-funkčního týmu (5 FE, 5 BE) vyvíjejícího 3 SaaS produkty v platformě RSV pro automatizaci procesů ve stavebnictví
 - Vývoj greenfield rozpočtové aplikace pro významné klienty včetně ČEZ a SKANSKA
-- Migrace build systému z Webpacku na Vite — výrazné zrychlení buildů
+- Migrace build systému z Webpacku na Vite a výrazné zrychlení buildů
 - Vytvoření GitHub Action pro odesílání notifikací o pull requestech do Microsoft Teams
 - Zavedení šablon pro hlášení chyb a testovacích postupů, které sjednotily komunikaci s QA
 - Mentoring junior QA testerů v prioritizaci a klasifikaci defektů`,
@@ -238,7 +300,7 @@ export const translations = {
           advancements: ["Správa projektů", "Nábor zaměstnanců", "Komunikace s klienty", "Mentoring juniorů"],
           description: `- Tvorba frontendu webových aplikací ve Vue.js podle grafických návrhů, s částečným přesahem do backendu v Laravelu
 - Správa běžících webů včetně hostingu, DNS, WordPressu a e-commerce platforem
-- Účast na náboru zaměstnanců — posouzení technické způsobilosti a zapadnutí do týmu
+- Účast na náboru zaměstnanců: posouzení technické způsobilosti a zapadnutí do týmu
 - Přímá komunikace s klienty, zjišťování požadavků a návrh odpovídajících řešení`,
         },
       ],
@@ -248,7 +310,6 @@ export const translations = {
       ],
     },
     skills: {
-      bio: "Pět let praxe v SaaS a webovém vývoji, dnes napříč celým stackem a s AI jako součástí nástrojů. Záleží mi na čistém kódu, rozumné architektuře a na tom, aby výsledek fungoval.",
       groups: {
         frontend: "Frontend",
         backend: "Backend a data",
@@ -257,52 +318,145 @@ export const translations = {
       },
     },
     projects: {
-      wip: "Vývoj",
-      live: "Živě",
+      wip: "Ve vývoji",
+      prototype: "Prototyp",
+      private: "Kód je zatím neveřejný",
+      live: "Web",
+      code: "Kód",
+      joke: "vždyť už tu jsi, ty trdlo",
+      demo: {
+        open: "Vyzkoušet demo",
+        name: "demo",
+        steps: "Co vyzkoušet",
+        newTab: "Otevřít v nové záložce",
+        close: "Zavřít demo",
+        loading: "Demo se načítá",
+        /** In the same order as `items`. The portfolio itself needs none. */
+        guides: [
+          {
+            steps: [
+              "Sledujte, jak ze zadání vzniká mapa dotčeného kódu",
+              "Dole otevřete Queries a přečtěte si dotazy do grafu",
+              "V záložce Trace uvidíte, jak dlouho trval každý krok",
+            ],
+            note: "Záznam skutečného běhu na mém počítači.",
+          },
+        ],
+      },
       items: [
         {
+          title: "Blast Radius",
+          description: "Vložíte zadání, ukážete na git repozitář a dostanete rozbor: který kód se nejspíš změní, co na něm závisí a co se může pokazit. Všechno běží na vašem počítači, včetně jazykového modelu.",
+          points: [
+            "Agent v LangGraphu, který čeká na schválení člověkem a přežije i pád",
+            "Graf kódu v Neo4j spojený s fulltextovým a vektorovým hledáním",
+            "Plán modelu kontroluje běžný kód a vrátí ho, když zmiňuje něco, co neexistuje",
+          ],
+        },
+        {
+          title: "ThirdSpace",
+          description: "Mobilní aplikace, která ukáže, kdo je zrovna poblízku venku a nevadila by mu společnost. Připíchnete špendlík k hospodě nebo parku, napíšete kdy a kolik lidí a někdo se přidá. Potom všechno zmizí.",
+          points: [
+            "Prošlá setkání i jejich chaty se během pár minut smažou",
+            "Databáze nikdy neukládá polohu uživatele, jen místo setkání",
+            "269 automatických kontrol databáze a demo, které běží bez backendu",
+          ],
+        },
+        {
+          title: "Hairpin",
+          description: "Závodní hra o japonských horských silnicích. Vyděláte si v práci, peníze dáte do auta, pustíte se z hory proti uloženému autu jiného hráče a stoupáte žebříčkem.",
+          points: [
+            "O závodech, cenách i odměnách rozhoduje server v Go, takže aplikace nemůže podvádět",
+            "Testy, které útočí na herní ekonomiku, i souběžnými požadavky",
+            "8bitová auta kreslená kódem, sedm karoserií a sedm polepů",
+          ],
+        },
+        {
+          title: "paid-mcp-gate",
+          description: "Udělá ze znalostní báze placenou službu pro AI agenty. Hledání je zdarma, čtení se platí a agent si může koupit celý dokument, nebo jen pasáže, které potřebuje.",
+          points: [
+            "Předplacené účty s cenovým limitem pro každý nákup",
+            "S každým obsahem se dodává licence a citace",
+            "Přehled příjmů a otázek, na které znalostní báze neměla odpověď",
+          ],
+        },
+        {
           title: "2LLazy",
-          description: "Nástroj pro hledání práce a správu přihlášek pro vývojáře. Sbírá nabídky z veřejných job boardů a ATS firem, řadí je BM25 rankerem podle vlastní taxonomie dovedností a sleduje každou přihlášku až k pohovoru. Plně deterministický — bez API klíčů a placených služeb.",
-        },
-        {
-          title: "Pulse — Risk Dashboard",
-          description: "Dashboard pro správu rizik transakcí v reálném čase. AI hodnocení rizika přes GPT-4o, import CSV/XLSX s AI mapováním sloupců, hromadná analýza s řízenou souběžností a živá fronta ke schválení. Plná podpora CZ/PL lokalizace a měn.",
-        },
-        {
-          title: "Pizza CMS",
-          description: "Platforma pro objednávání pizzy postavená jako TypeScript monorepo. Express a Apollo GraphQL API nad Prismou a PostgreSQL s JWT autentizací, plánovanými úlohami a exporty do Excelu; frontend v Reactu a Ant Designu.",
+          description: "Nástroj na hledání práce a správu přihlášek pro vývojáře. Sbírá nabídky z veřejných pracovních portálů a náborových systémů firem, řadí je a sleduje každou přihlášku až k pohovoru.",
+          points: [
+            "Řazení pomocí BM25 podle vlastního seznamu dovedností",
+            "Stejný vstup dá vždy stejný výsledek",
+            "Bez API klíčů a placených služeb",
+          ],
         },
         {
           title: "Portfolio",
-          description: "Tento web — horizontální bento layout se třemi tématy, světelným efektem myši, plnou CZ/EN lokalizací a navigací po sloupcích.",
+          description: "Tento web: ostravské železárny, které si můžete projít. Každá stavba skrývá jednu sekci a vlak veze moje projekty, ve dne i v noci, česky i anglicky.",
+          points: [
+            "Každá budova, vagon i dělník jsou vymodelované v kódu",
+            "Když 3D není k dispozici, stejný obsah se otevře v obyčejných panelech",
+            "V areálu je schovaných pět věcí. Jednou z nich je kočka",
+          ],
         },
       ],
     },
     contact: {
-      intro: "Máte projekt nebo mě chcete jen pozdravit? Klidně se ozvěte.",
+      intro: "Máte pro mě projekt, nebo se chcete jen na něco zeptat? Napište mi.",
       emailLabel: "E-mail",
       phoneLabel: "Telefon",
-      locationLabel: "Lokalita",
-      locationValue: "Ostrava, CZ",
-      namePlaceholder: "Vaše jméno",
-      emailPlaceholder: "vas@email.cz",
-      messagePlaceholder: "Vaše zpráva",
-      submit: "Odeslat zprávu",
-      sending: "Odesílám…",
-      success: "Zpráva odeslána — brzy se ozvu.",
-      error: "Něco se pokazilo. Zkusíte raději e-mail?",
     },
     nav: {
-      switchLanguage: "Přepnout do angličtiny",
-      scrollLeft: "Předchozí sekce",
-      scrollRight: "Další sekce",
+      en: "EN",
+      cs: "CS",
+      skip: "Přejít na obsah",
+      sections: "Sekce",
+      light: "Přepnout na den",
+      dark: "Přepnout na noc",
     },
-    loading: {
-      greeting: "Daniel Hurník",
-      subtitle: "Full-Stack Developer · Ostrava",
-      skip: "Přeskočit",
+    eggs: {
+      cat: "Našli jste kočku. Šéfuje to tady ona.",
+      duck: "Kvák. Zkus mi tu chybu vysvětlit nahlas.",
+      permon: "Permoník! Horníkům prý klepe, než se něco stane. Moje testy taky.",
+      whistle: "Húúú! Projekty jedou načas.",
+      ufo: "Přiletěli si pro zdrojový kód.",
+      found: "nalezeno",
+      all: "To je všech pět. Byl by z vás dobrý tester.",
+    },
+    game: {
+      play: "Projít se pěšky",
+      leave: "Přehled",
+      hint: "Chodíte klávesami WASD, rozhlížíte se myší. E nebo kliknutí něco udělá, Shift je běh, mezerník skok.",
+      hintTouch: "Páčkou chodíte. Tažením kdekoli jinde se rozhlédnete. Cestu ukazují rozcestníky.",
+      jump: "Skok",
+      discovered: "objeveno",
+      complete: "Viděli jste všechno. Červená telefonní budka stojí u těžní věže.",
+      job: "Zeptat se Daniela na",
+      look: "Prohlédnout si",
+      call: "Zavolat Danielovi",
+      cv: "Vzít si životopis",
+      cvTaken: "Prosím, jeden životopis. Čerstvě z pece.",
+      talk: "Pozdravit",
+      lift: "Vyberte patro",
+      ground: "Přízemí",
+      trolleyUp: "Vyjet vozíkem nahoru",
+      trolleyDown: "Sjet vozíkem dolů",
+      eggs: { cat: "Pohladit kočku", duck: "Zeptat se kachničky", permon: "Promluvit s permoníkem", whistle: "Zapískat", ufo: "Zamávat návštěvě" },
+      talks: [
+        "Vítejte v železárnách! Vagony vezou Danielovy projekty, výtah jezdí nahoru k pracím. A pohlaďte kočku.",
+        "Každá plošina je jiný rok a na každé je jiný Daniel. Nejnovější práce je úplně nahoře.",
+        "V těchhle čtyřech ohřívačích jsou dovednosti. Ukazatele jsou jen na okrasu. TypeScript se ve stupních neměří.",
+        "Sháníte Daniela? Červená budka funguje. Ten malý pod věží jenom klepe.",
+      ],
+    },
+    tour: {
+      hint: "Klikněte na stavbu, tažením se rozhlédněte, kolečkem myši spustíte prohlídku.",
+      hintTouch: "Klepněte na stavbu nebo se tažením rozhlédněte.",
+      previous: "Předchozí",
+      next: "Další",
+      close: "Zpět na přehled",
+      overview: "Přehled",
     },
   },
 } as const;
 
-export type Translations = typeof translations;
+export type Copy = (typeof translations)[keyof typeof translations];

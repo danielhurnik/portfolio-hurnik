@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Daniel Hurník">
+  <rect width="64" height="64" rx="14" fill="#17707a"/>
+  <g fill="#fbf5e2">
+    <circle cx="41" cy="12" r="5.5"/>
+    <circle cx="30" cy="10" r="4"/>
+    <path d="M8 54V35l16-10v10l16-10v29H8Z"/>
+  </g>
+  <path fill="#d9492b" d="M43 20h10l3 34H40l3-34Z"/>
+  <path fill="#fbf5e2" d="M42.6 26h10.9l.5 6H42l.6-6Z"/>
+  <path fill="#17707a" d="M13 42h7v6h-7zM26 42h7v6h-7z"/>
+</svg>

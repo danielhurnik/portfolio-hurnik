@@ -1,0 +1,385 @@
+import * as THREE from "three";
+import { Kit, type Materials, Smooth, type V3 } from "./kit";
+import { HEADFRAME_X, LEVELS, STOVE_X, TRACK_Z, TRAIN_X, WAGON_X } from "./models";
+import { buildVisitorProps, DUCK } from "./player";
+import type { Stop } from "./world";
+
+export type Egg = "cat" | "duck" | "permon" | "whistle" | "ufo";
+export const EGGS: Egg[] = ["cat", "duck", "permon", "whistle", "ufo"];
+
+const LIFT: [number, number] = [5.3, 2.75];
+/** Where the workstations stand, and the way their screens face. */
+const DESK: [number, number] = [-0.35, 3.45];
+const DESK_TURN = 1.12;
+export const SPOT: [number, number] = [DESK[0] + Math.sin(DESK_TURN) * 1.15, DESK[1] + Math.cos(DESK_TURN) * 1.15 - 0.2];
+
+/** A worker with moving arms and legs. Faces +z. */
+function buildWorker(m: Materials, jacket: THREE.Material, helmet: THREE.Material, backpack?: THREE.Material) {
+	const group = new THREE.Group();
+	const body = new Kit().cyl(jacket, 0.25, 0.3, 0.72, [0, 1.16, 0], 10).box(m.paper, [0.52, 0.07, 0.44], [0, 1.02, 0]);
+	body
+		.put(m.skin, new THREE.SphereGeometry(0.2, 12, 9), [0, 1.7, 0])
+		.put(helmet, new THREE.SphereGeometry(0.245, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), [0, 1.74, -0.01])
+		.box(helmet, [0.34, 0.04, 0.2], [0, 1.76, 0.2])
+		.box(m.steelDark, [0.04, 0.05, 0.02], [-0.07, 1.7, 0.195])
+		.box(m.steelDark, [0.04, 0.05, 0.02], [0.07, 1.7, 0.195]);
+	if (backpack) body.box(backpack, [0.38, 0.5, 0.2], [0, 1.24, -0.32]).box(m.yellow, [0.24, 0.16, 0.06], [0, 1.16, -0.44]);
+	group.add(body.build());
+	const limb = (mat: THREE.Material, end: THREE.Material, width: number, length: number, at: V3) => {
+		const part = new Kit().box(mat, [width, length, width], [0, -length / 2, 0]).box(end, [width * 1.1, 0.13, width * 1.5], [0, -length, width * 0.2]).build();
+		part.position.set(...at);
+		group.add(part);
+		return part;
+	};
+	const legs = [-0.13, 0.13].map((x) => limb(m.denim, m.steelDark, 0.19, 0.78, [x, 0.84, 0]));
+	const arms = [-0.34, 0.34].map((x) => limb(jacket, m.skin, 0.14, 0.58, [x, 1.46, 0]));
+	return {
+		group,
+		/** `stride` 0..1 is how much the worker walks, `work` 0..1 how much they type. */
+		pose(time: number, stride: number, work: number) {
+			const swing = Math.sin(time * 9) * 0.7 * stride;
+			legs[0].rotation.x = swing;
+			legs[1].rotation.x = -swing;
+			arms[0].rotation.x = -swing - work * (1.25 + Math.sin(time * 13) * 0.1);
+			arms[1].rotation.x = swing - work * (1.25 + Math.cos(time * 11) * 0.1);
+			group.position.y += Math.abs(Math.sin(time * 9)) * 0.05 * stride;
+		},
+	};
+}
+
+/** What the job on each platform was about. */
+function buildStations(m: Materials, kit: Kit) {
+	const desk = (width: number) => {
+		kit.box(m.wood, [width, 0.08, 0.7], [0, 0.95, 0]);
+		for (const x of [-width / 2 + 0.08, width / 2 - 0.08]) kit.box(m.steelDark, [0.07, 0.92, 0.6], [x, 0.46, 0]);
+	};
+	const screen = (x: number, y: number, w: number, h: number, turn = 0) => {
+		kit.box(m.steelDark, [w + 0.08, h + 0.08, 0.06], [x, y, -0.15], [0, turn, 0]);
+		kit.box(m.screen, [w, h, 0.02], [x + Math.sin(turn) * 0.04, y, -0.11], [0, turn, 0]);
+		kit.beam(m.steelDark, [x, 0.98, -0.18], [x, y - h / 2, -0.18], 0.07);
+	};
+	const code = (x: number, y: number, rows: number, seed: number) => {
+		for (let i = 0; i < rows; i++) {
+			const w = 0.16 + ((i * 7 + seed * 3) % 5) * 0.07;
+			kit.box([m.codeA, m.codeB, m.codeC][(i + seed) % 3], [w, 0.035, 0.02], [x - 0.27 + w / 2 + (i % 3) * 0.07, y - i * 0.085, -0.095]);
+		}
+	};
+	const colleague = (x: number, z: number, level: number, turn: number, jacket: THREE.Material, helmet: THREE.Material = m.yellow) => {
+		const worker = buildWorker(m, jacket, helmet);
+		worker.group.position.set(x, LEVELS[level] + 0.13, z);
+		worker.group.rotation.y = turn;
+		return worker;
+	};
+
+	// ITIXO: two screens of code and an AI assistant.
+	kit.place(DESK[0], LEVELS[0] + 0.13, DESK[1], DESK_TURN);
+	desk(1.7);
+	screen(-0.4, 1.45, 0.68, 0.62);
+	screen(0.42, 1.45, 0.68, 0.62);
+	code(-0.4, 1.68, 6, 1);
+	code(0.42, 1.68, 6, 2);
+	kit.place(-1.9, LEVELS[0] + 0.13, 3.2, 0.5);
+	kit.box(m.teal, [0.56, 0.56, 0.42], [0, 0.72, 0]);
+	kit.box(m.paper, [0.5, 0.38, 0.4], [0, 1.26, 0]);
+	kit.box(m.steelDark, [0.4, 0.2, 0.03], [0, 1.28, 0.2]);
+	for (const x of [-0.1, 0.1]) kit.box(m.signalGreen, [0.08, 0.08, 0.02], [x, 1.29, 0.22]);
+	kit.beam(m.steelDark, [0, 1.45, 0], [0, 1.68, 0], 0.04);
+	kit.box(m.signal, [0.09, 0.09, 0.09], [0, 1.7, 0]);
+	for (const x of [-0.18, 0.18]) kit.cyl(m.steelDark, 0.2, 0.2, 0.12, [x, 0.2, 0], 12, [0, 0, Math.PI / 2]);
+	kit.box(m.steelDark, [0.3, 0.3, 0.3], [0, 0.36, 0]);
+
+	// Freelance: a laptop, coffee, a plant and a parasol. Own boss, own weather.
+	kit.place(DESK[0], LEVELS[1] + 0.13, DESK[1], DESK_TURN);
+	desk(1.4);
+	kit.box(m.concrete, [0.6, 0.04, 0.42], [-0.05, 1.01, 0.08]);
+	kit.box(m.steelDark, [0.62, 0.42, 0.03], [-0.05, 1.22, -0.17], [-0.2, 0, 0]);
+	kit.box(m.screen, [0.56, 0.36, 0.02], [-0.05, 1.22, -0.148], [-0.2, 0, 0]);
+	kit.cyl(m.rust, 0.07, 0.06, 0.15, [0.48, 1.07, 0.12], 10);
+	kit.cyl(m.brick, 0.15, 0.11, 0.26, [-0.56, 1.12, -0.08], 8);
+	for (let i = 0; i < 5; i++) kit.put(m.leaf, new THREE.ConeGeometry(0.06, 0.45, 4), [-0.56 + Math.cos(i * 1.3) * 0.08, 1.42, -0.08 + Math.sin(i * 1.3) * 0.08], [Math.sin(i * 1.3) * 0.45, 0, -Math.cos(i * 1.3) * 0.45]);
+	kit.beam(m.wood, [-0.85, 0, -0.25], [-0.85, 2.75, -0.25], 0.07);
+	for (let i = 0; i < 8; i++) {
+		const a = (i / 8) * Math.PI * 2;
+		const slice = new THREE.ConeGeometry(1.25, 0.5, 3, 1, true, a, Math.PI / 4);
+		kit.put(i % 2 ? m.paper : m.rust, slice, [-0.85, 2.75, -0.25]);
+	}
+
+	// First Information Systems: a control room for a large platform.
+	kit.place(DESK[0], LEVELS[2] + 0.13, DESK[1], DESK_TURN);
+	desk(2);
+	screen(-0.68, 1.42, 0.6, 0.5, 0.25);
+	screen(0, 1.5, 0.66, 0.62);
+	screen(0.68, 1.42, 0.6, 0.5, -0.25);
+	for (let i = 0; i < 5; i++) {
+		const h = 0.12 + ((i * 3) % 5) * 0.075;
+		kit.box(i === 3 ? m.codeB : m.codeA, [0.08, h, 0.02], [-0.22 + i * 0.11, 1.25 + h / 2, -0.09]);
+	}
+	for (let i = 0; i < 9; i++) kit.box([m.signalGreen, m.yellow, m.signal][i % 3], [0.06, 0.03, 0.06], [-0.6 + i * 0.12, 1.0, 0.24]);
+
+	// Webdevel: a board with the first wireframes.
+	kit.place(DESK[0], LEVELS[3] + 0.13, DESK[1], DESK_TURN);
+	for (const x of [-0.7, 0.7]) kit.beam(m.wood, [x, 0, 0.1], [x * 0.9, 2.1, -0.1], 0.07);
+	kit.box(m.paper, [1.6, 1.15, 0.06], [0, 1.45, 0]);
+	kit.box(m.steelDark, [1.44, 0.1, 0.02], [0, 1.9, 0.04]);
+	kit.box(m.codeA, [0.62, 0.42, 0.02], [-0.4, 1.55, 0.04]);
+	for (let i = 0; i < 4; i++) kit.box(m.concrete, [0.6 - (i % 2) * 0.18, 0.05, 0.02], [0.38 - (i % 2) * 0.09, 1.72 - i * 0.11, 0.04]);
+	for (const x of [-0.5, 0, 0.5]) kit.box(m.yellow, [0.4, 0.24, 0.02], [x, 1.1, 0.04]);
+	kit.place(0, 0, 0);
+
+	return [
+		colleague(-1.75, 3.65, 1, 0.35, m.hivis),
+		colleague(-2.75, 3.5, 2, 1.4, m.teal),
+		colleague(-1.85, 3.7, 2, 2.6, m.hivis),
+		colleague(-2.2, 3.6, 3, 1.3, m.hivis),
+		colleague(2.7, 3.7, 3, -0.5, m.teal),
+	];
+}
+
+function buildCat(m: Materials) {
+	const group = new THREE.Group();
+	const body = new Kit()
+		.add(m.fur, new THREE.SphereGeometry(0.26, 14, 10), new THREE.Matrix4().makeScale(0.92, 1.25, 1.05).setPosition(0, 0.3, -0.05))
+		.put(m.fur, new THREE.SphereGeometry(0.2, 14, 10), [0, 0.72, 0.1])
+		.put(m.paper, new THREE.SphereGeometry(0.12, 10, 8), [0, 0.42, 0.16])
+		.put(m.fur, new THREE.ConeGeometry(0.075, 0.16, 4), [-0.11, 0.92, 0.08], [0, 0, 0.18])
+		.put(m.fur, new THREE.ConeGeometry(0.075, 0.16, 4), [0.11, 0.92, 0.08], [0, 0, -0.18])
+		.box(m.blossom, [0.04, 0.03, 0.02], [0, 0.69, 0.295]);
+	for (const x of [-0.08, 0.08]) {
+		body.put(m.signalGreen, new THREE.SphereGeometry(0.038, 8, 6), [x, 0.75, 0.265]);
+		body.box(m.steelDark, [0.014, 0.05, 0.02], [x, 0.75, 0.3]);
+		body.put(m.paper, new THREE.SphereGeometry(0.07, 8, 6), [x, 0.05, 0.2]);
+	}
+	group.add(body.build());
+	const tail = new THREE.Group();
+	tail.add(new Kit().pipe(m.fur, [[0, 0, 0], [0.22, 0.03, -0.08], [0.42, 0.16, -0.06], [0.46, 0.38, 0]], 0.05, 12, 6).build());
+	tail.position.set(0.1, 0.08, -0.22);
+	group.add(tail);
+	group.scale.setScalar(1.35);
+	return { group, tail };
+}
+
+/** What the people and the cat need to know about the visitor. */
+export interface Visitor {
+	x: number;
+	y: number;
+	z: number;
+	talking: number | null;
+	cat: { x: number; y: number; z: number; turn: number; moving: number };
+}
+
+/** Everyone and everything that lives at the works. */
+export function createLife(m: Materials, train: THREE.Object3D) {
+	const group = new THREE.Group();
+	const kit = new Kit();
+	const crew = buildStations(m, kit);
+	buildVisitorProps(m, kit);
+	group.add(...crew.map((worker) => worker.group));
+
+	// Daniel: white helmet, blue jacket, backpack.
+	const me = buildWorker(m, m.jacket, m.paper, m.rust);
+	me.group.scale.setScalar(1.12);
+	group.add(me.group);
+	// For the visitor every platform is a moment in time, with its own Daniel at work.
+	const selves = LEVELS.map((y) => {
+		const self = buildWorker(m, m.jacket, m.paper, m.rust);
+		self.group.scale.setScalar(1.12);
+		self.group.rotation.y = DESK_TURN - Math.PI;
+		self.group.position.set(SPOT[0], y + 0.13, SPOT[1]);
+		group.add(self.group);
+		return self;
+	});
+
+	// Someone doing the rounds, and a forklift that never stops.
+	const walker = buildWorker(m, m.hivis, m.yellow);
+	group.add(walker.group);
+	const lift = new Kit();
+	lift.box(m.hivis, [1.7, 0.75, 1.1], [0, 0.75, 0]);
+	lift.box(m.steelDark, [0.5, 0.5, 1], [-0.75, 1.3, 0]);
+	for (const dx of [-0.45, 0.6]) for (const dz of [-0.48, 0.48]) lift.beam(m.steelDark, [dx, 1, dz], [dx, 2.5, dz], 0.08);
+	lift.box(m.steelDark, [1.3, 0.1, 1.15], [0.08, 2.55, 0]);
+	for (const dz of [-0.35, 0.35]) {
+		lift.beam(m.steelDark, [1, 0.25, dz], [1, 2.7, dz], 0.12);
+		lift.box(m.steelDark, [1.1, 0.07, 0.16], [1.55, 0.6, dz]);
+	}
+	lift.box(m.wood, [0.95, 0.75, 1.1], [1.6, 1.02, 0]);
+	for (const dx of [-0.55, 0.6]) for (const dz of [-0.55, 0.55]) lift.cyl(m.asphalt, 0.32, 0.32, 0.22, [dx, 0.34, dz], 12, [Math.PI / 2, 0, 0]);
+	const forklift = lift.build();
+	const driver = buildWorker(m, m.teal, m.yellow);
+	driver.group.position.set(-0.05, 0.55, 0);
+	driver.group.rotation.y = Math.PI / 2;
+	driver.pose(0, 0, 0.8);
+	forklift.add(driver.group);
+	group.add(forklift);
+
+	// The debugging duck lives on a barrel by the control room.
+	const duck = new Kit()
+		.add(m.gold, new THREE.SphereGeometry(0.15, 12, 9), new THREE.Matrix4().makeScale(1, 0.8, 1.2).setPosition(0, 0.12, 0))
+		.put(m.gold, new THREE.SphereGeometry(0.1, 12, 9), [0, 0.29, 0.09])
+		.put(m.hivis, new THREE.ConeGeometry(0.045, 0.1, 6), [0, 0.28, 0.21], [Math.PI / 2, 0, 0])
+		.box(m.steelDark, [0.025, 0.025, 0.02], [-0.05, 0.32, 0.17])
+		.box(m.steelDark, [0.025, 0.025, 0.02], [0.05, 0.32, 0.17])
+		.build();
+	const duckAt: V3 = [DUCK[0], LEVELS[2] + 0.93, DUCK[1]];
+	duck.scale.setScalar(1.5);
+	duck.position.set(...duckAt);
+	group.add(duck);
+
+	// Permonik, the mine spirit from miners' stories, with his lantern.
+	const permon = new Kit()
+		.cyl(m.rustDark, 0.16, 0.3, 0.56, [0, 0.36, 0], 10)
+		.put(m.skin, new THREE.SphereGeometry(0.17, 12, 9), [0, 0.76, 0.02])
+		.put(m.paper, new THREE.ConeGeometry(0.16, 0.42, 8), [0, 0.56, 0.12], [Math.PI - 0.15, 0, 0])
+		.put(m.rust, new THREE.ConeGeometry(0.2, 0.46, 10), [0, 1.06, -0.03], [-0.18, 0, 0])
+		.put(m.skin, new THREE.SphereGeometry(0.045, 8, 6), [0, 0.75, 0.2])
+		.beam(m.rustDark, [0.18, 0.56, 0.02], [0.42, 0.5, 0.16], 0.1)
+		.beam(m.steelDark, [0.42, 0.52, 0.16], [0.42, 0.42, 0.16], 0.03)
+		.box(m.molten, [0.11, 0.15, 0.11], [0.42, 0.34, 0.16])
+		.box(m.steelDark, [0.15, 0.04, 0.15], [0.42, 0.43, 0.16])
+		.build();
+	const permonAt: V3 = [HEADFRAME_X + 0.9, 0.4, 2.9];
+	permon.scale.setScalar(1.25);
+	permon.position.set(...permonAt);
+	group.add(permon);
+
+	const cat = buildCat(m);
+	group.add(cat.group);
+	const hearts = Array.from({ length: 5 }, (_, i) => {
+		const heart = new Kit()
+			.put(m.heart, new THREE.SphereGeometry(0.11, 8, 6), [-0.075, 0.06, 0])
+			.put(m.heart, new THREE.SphereGeometry(0.11, 8, 6), [0.075, 0.06, 0])
+			.put(m.heart, new THREE.ConeGeometry(0.165, 0.26, 8), [0, -0.09, 0], [Math.PI, 0, 0])
+			.build(false);
+		heart.visible = false;
+		heart.userData.side = Math.sin(i * 2.4) * 0.6;
+		group.add(heart);
+		return heart;
+	});
+
+	// Steam for the whistle.
+	const steam = Array.from({ length: 7 }, () => {
+		const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 2), m.smoke);
+		puff.visible = false;
+		train.add(puff);
+		return puff;
+	});
+
+	const ufo = new Kit()
+		.add(m.concrete, new THREE.SphereGeometry(2.6, 24, 12), new THREE.Matrix4().makeScale(1, 0.24, 1))
+		.put(m.screen, new THREE.SphereGeometry(1.15, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), [0, 0.45, 0])
+		.build(false);
+	const beads = new Kit();
+	for (let i = 0; i < 10; i++) beads.put(i % 2 ? m.signalGreen : m.signal, new THREE.SphereGeometry(0.2, 8, 6), [Math.cos((i / 10) * 6.283) * 2.3, -0.16, Math.sin((i / 10) * 6.283) * 2.3]);
+	const ring = beads.build(false);
+	ufo.add(ring);
+	group.add(ufo);
+	group.add(kit.build());
+
+	// State
+	const calm = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.0001 : 1;
+	const walk = new Smooth(0, 0.42 * calm);
+	const turn = new Smooth(0, 0.16 * calm);
+	const height = new Smooth(LEVELS[3], 0.55 * calm);
+	const since: Record<Egg, number> = { cat: 99, duck: 99, permon: 99, whistle: 99, ufo: 99 };
+	let goal = LEVELS[3];
+
+	return {
+		group,
+		/** Objects to click on, with the size of their hit area. */
+		eggs: [
+			{ egg: "cat", parent: cat.group, size: [1, 1.2, 1], at: [0, 0.5, 0] },
+			{ egg: "duck", parent: duck, size: [0.7, 0.7, 0.7], at: [0, 0.2, 0] },
+			{ egg: "permon", parent: permon, size: [1.1, 1.5, 0.9], at: [0.1, 0.7, 0] },
+			{ egg: "whistle", parent: train, size: [5.4, 3.6, 2.6], at: [6.4, 2.2, 0] },
+			{ egg: "ufo", parent: ufo, size: [6, 3, 6], at: [0, 0.2, 0] },
+		] as { egg: Egg; parent: THREE.Object3D; size: V3; at: V3 }[],
+		react(egg: Egg) {
+			since[egg] = 0;
+		},
+		/** Moves everyone and returns the height of the lift. */
+		update(elapsed: number, dt: number, stop: Stop, night: number, visitor: Visitor | null) {
+			for (const egg of EGGS) since[egg] += dt;
+
+			// The lift waits until Daniel is inside, then he walks to the next desk.
+			const level = stop?.section === "experience" ? LEVELS[stop.index] : null;
+			if (walk.value < 0.05) goal = level ?? LEVELS[3] + (LEVELS[0] - LEVELS[3]) * (0.5 - 0.5 * Math.cos(elapsed * 0.22));
+			const y = height.to(goal, dt);
+			const arrived = level !== null && Math.abs(y - level) < 0.1;
+			const before = walk.value;
+			const w = walk.to(arrived ? 1 : 0, dt);
+			const pace = dt > 0 ? Math.min(1, Math.abs(w - before) / dt / 0.5) : 0;
+			const facing = arrived ? (w > 0.93 ? DESK_TURN - Math.PI : -Math.PI / 2 - 0.2) : w > 0.05 ? Math.PI / 2 : 0;
+			me.group.position.set(LIFT[0] + (SPOT[0] - LIFT[0]) * w, y + 0.13, LIFT[1] + (SPOT[1] - LIFT[1]) * Math.min(1, w * 1.6));
+			me.group.rotation.y = turn.to(facing, dt);
+			me.pose(elapsed, pace, arrived && w > 0.93 ? 1 : 0);
+			me.group.visible = !visitor;
+			selves.forEach((self, i) => {
+				self.group.visible = visitor !== null && Math.abs(visitor.y - LEVELS[i]) < 7;
+				// Asked something, Daniel puts the work down and turns around.
+				const asked = visitor?.talking === i;
+				const facing = asked ? Math.atan2(visitor.x - SPOT[0], visitor.z - SPOT[1]) : DESK_TURN - Math.PI;
+				const turn = THREE.MathUtils.euclideanModulo(facing - self.group.rotation.y + Math.PI, Math.PI * 2) - Math.PI;
+				self.group.rotation.y += turn * (1 - Math.exp(-dt * 6));
+				self.group.position.y = LEVELS[i] + 0.13;
+				self.pose(elapsed + i, 0, asked ? 0.12 : 1);
+			});
+
+			crew.forEach((worker, i) => {
+				const base = LEVELS[[1, 2, 2, 3, 3][i]] + 0.13;
+				worker.group.position.y = base;
+				worker.pose(elapsed * 0.6 + i * 1.7, 0, 0.35 + 0.35 * Math.sin(elapsed * 0.7 + i * 2));
+			});
+			const round = (elapsed * 0.045) % 2;
+			const out = round < 1;
+			walker.group.position.set(9 + 10 * (out ? round : 2 - round), 0.1, 9.7);
+			walker.group.rotation.y = out ? Math.PI / 2 : -Math.PI / 2;
+			walker.pose(elapsed, dt > 0 ? 0.75 : 0, 0);
+			const trip = Math.sin(elapsed * 0.28);
+			forklift.position.set(-9 + trip * 3.6, 0.08, 6.9);
+			forklift.rotation.y = 0;
+
+			// The cat is always somewhere near whatever you are looking at.
+			const i = stop?.index ?? 0;
+			if (visitor) cat.group.position.set(visitor.cat.x, visitor.cat.y + Math.abs(Math.sin(elapsed * 11)) * 0.16 * visitor.cat.moving, visitor.cat.z);
+			else if (!stop) cat.group.position.set(train.position.x + 4.9, 4.07, TRACK_Z);
+			else if (stop.section === "experience") cat.group.position.set(-3.55, LEVELS[i] + 0.13, 3.75);
+			else if (stop.section === "projects") cat.group.position.set(TRAIN_X + WAGON_X[i] - 3, 1.15, TRACK_Z + 0.35);
+			else if (stop.section === "skills") cat.group.position.set(STOVE_X[i] + (i === 3 ? -1.9 : 1.9), 11.48, 2.2);
+			else cat.group.position.set(HEADFRAME_X + 2.4, 0.4, 2.5);
+			const hop = since.cat < 0.7 ? Math.sin((since.cat / 0.7) * Math.PI) : 0;
+			cat.group.position.y += hop * (visitor ? 0.12 : 0.8);
+			cat.group.rotation.y = (visitor?.cat.turn ?? 0.2) + (since.cat < 0.7 && !visitor ? since.cat * 8.98 : 0);
+			cat.tail.rotation.y = Math.sin(elapsed * 1.8) * 0.5;
+			hearts.forEach((heart, h) => {
+				const t = since.cat - h * 0.16;
+				heart.visible = t > 0 && t < 1.7;
+				// Seen from the visitor's own eyes they are an arm's length away, so they stay small.
+				const close = visitor ? 0.32 : 1;
+				heart.position.copy(cat.group.position).add(new THREE.Vector3(heart.userData.side * (0.6 + t) * (visitor ? 0.7 : 1), 1.3 + t * (visitor ? 0.45 : 1.1), visitor ? 0 : 0.3));
+				heart.scale.setScalar(Math.max(0.01, 1.5 * close * Math.min(1, t * 5) * (1 - t / 1.7)));
+			});
+
+			const quack = Math.max(0, 1 - since.duck);
+			duck.position.y = duckAt[1] + Math.abs(Math.sin(since.duck * 12)) * 0.25 * quack;
+			duck.rotation.y = 0.75 + Math.sin(since.duck * 20) * 0.5 * quack;
+			const knock = Math.max(0, 1 - since.permon / 1.4);
+			permon.position.y = permonAt[1] + Math.abs(Math.sin(since.permon * 9)) * 0.45 * knock;
+			permon.rotation.y = 0.05 - 0.4 + knock * since.permon * 9;
+
+			steam.forEach((puff, p) => {
+				const t = since.whistle - p * 0.09;
+				puff.visible = t > 0 && t < 1.5;
+				puff.position.set(8 - t * 1.6, 3.7 + t * 3.2, Math.sin(p * 2) * t * 0.5);
+				puff.scale.setScalar(Math.max(0.01, (0.4 + t * 1.5) * (1 - (t / 1.5) ** 3)));
+			});
+
+			// The visitors only come at night, and leave in a hurry when spotted.
+			const flee = since.ufo < 9 ? Math.min(since.ufo, 2.2) ** 3 : 0;
+			ufo.visible = night > 0.6 && flee < 8;
+			ufo.position.set(24 + Math.sin(elapsed * 0.21) * 6 + flee * 6, 29 + Math.sin(elapsed * 0.9) * 0.8 + flee * 4, -9);
+			ufo.rotation.set(Math.sin(elapsed * 0.6) * 0.09, 0, 0.12 + Math.sin(elapsed * 0.47) * 0.1);
+			ring.rotation.y = elapsed * 1.4;
+			return y;
+		},
+		ufo,
+	};
+}
